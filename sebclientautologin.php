@@ -28,7 +28,7 @@ require_once('../../../../config.php');
 $id = required_param('id', PARAM_INT);
 $userid = required_param('userid', PARAM_INT);
 $key = required_param('key', PARAM_ALPHANUMEXT);
-$urltogo = optional_param('urltogo', $CFG->wwwroot, PARAM_RAW);
+$urltogo = optional_param('urltogo', $CFG->wwwroot, PARAM_LOCALURL);
 $urltogo = $urltogo ?: $CFG->wwwroot;
 $context = context_system::instance();
 $PAGE->set_context($context);
@@ -39,8 +39,8 @@ $middleman = new moodle_url('/mod/quiz/accessrule/seb_autologin/middleman.php?',
 $dielink = ' <a href="'.$CFG->wwwroot.'">' . get_string('continue') . '</a>';
 // Check if the user is already logged-in.
 if (isloggedin() && !isguestuser()) {
-    delete_user_key( 'quizaccess_seb_autologin', $userid, $id);
     if ($USER->id == $userid) {
+        delete_user_key( 'quizaccess_seb_autologin', $userid, $id);
         redirect($middleman);
         exit;
     } else {

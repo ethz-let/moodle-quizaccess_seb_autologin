@@ -24,7 +24,7 @@
  // @codingStandardsIgnoreLine
 require_once('../../../../config.php');
 
-$urltogo = optional_param('cnfg', $CFG->wwwroot, PARAM_RAW);
+$urltogo = optional_param('cnfg', $CFG->wwwroot, PARAM_LOCALURL);
 $urltogo = $urltogo ?: $CFG->wwwroot;
 
 require_login();
