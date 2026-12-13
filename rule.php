@@ -15,139 +15,125 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Implementaton of the quizaccess_seb_autologin plugin.
+ * Quiz access rule that signs students in automatically inside Safe Exam Browser.
  *
- * @package   quizaccess_seb_autologin
- * @author    ETH Zurich (moodle@id.ethz.ch)
- * @copyright 2024 ETH Zurich
- * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @package    quizaccess_seb_autologin
+ * @copyright  2024 ETH Zurich (moodle@id.ethz.ch)
+ * @author     Nexterday {@link https://github.com/Nexterday}
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 use mod_quiz\local\access_rule_base;
-use mod_quiz\quiz_attempt;
 use mod_quiz\quiz_settings;
-use quizaccess_seb\seb_access_manager;
+use quizaccess_seb_autologin\local\quiz_state;
+use quizaccess_seb_autologin\local\settings;
+use quizaccess_seb_autologin\local\user_guard;
 
 /**
- * A rule requiring SEB Server connection.
+ * Quiz access rule that signs students in automatically inside Safe Exam Browser.
  *
- * @copyright  2022 ETH Zurich
- * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * The rule never restricts access. It points the SEB launch button of the quiz page to the auto-login
+ * launcher (mode 1) and stores whether exam portals may request launches for the quiz (mode 2).
  */
 class quizaccess_seb_autologin extends access_rule_base {
-
     /**
-     * Return an appropriately configured instance of this rule, if it is applicable
-     * to the given quiz, otherwise return null.
+     * Return an instance of the rule if it applies to the quiz.
      *
-     * @param quiz_settings $quizobj information about the quiz in question.
-     * @param int $timenow the time that should be considered as 'now'.
-     * @param bool $canignoretimelimits whether the current user is exempt from
-     *      time limits by the mod/quiz:ignoretimelimits capability.
-     * @return access_rule_base|null the rule, if applicable, else null.
+     * @param quiz_settings $quizobj Information about the quiz.
+     * @param int $timenow The time that should be considered as 'now'.
+     * @param bool $canignoretimelimits Whether the user is exempt from time limits.
+     * @return access_rule_base|null
      */
     public static function make(quiz_settings $quizobj, $timenow, $canignoretimelimits) {
-
-        if (empty($quizobj->get_quiz()->sebautologinenabled)) {
+        if (!settings::enabled() || empty($quizobj->get_quiz()->sebautologinenabled)) {
             return null;
         }
         return new self($quizobj, $timenow);
     }
 
     /**
-     * Add any fields that this rule requires to the quiz settings form.
+     * Add the rule settings to the quiz form.
      *
-     * @param mod_quiz_mod_form $quizform the quiz settings form that is being built.
-     * @param MoodleQuickForm $mform the wrapped MoodleQuickForm.
+     * @param mod_quiz_mod_form $quizform The quiz settings form.
+     * @param MoodleQuickForm $mform The wrapped form.
      */
     public static function add_settings_form_fields(mod_quiz_mod_form $quizform, MoodleQuickForm $mform) {
-        global $DB;
-        $quizid = $ineditmode = $quizform->get_instance();
-        $displaydwnloadbutton = [];
-        $mform->addElement('header', 'seb_autologinheader', get_string('pluginname', 'quizaccess_seb_autologin'));
-        $mform->addElement('selectyesno', 'sebautologinenabled', get_string('enableseb_autologin', 'quizaccess_seb_autologin'));
-        $mform->setType('sebautologinenabled', PARAM_INT);
-        $mform->disabledif ('sebautologinenabled', 'seb_requiresafeexambrowser', 'in', [0, 2, 4]);
-
-    }
-
-    /**
-     * Information, such as might be shown on the quiz view page, relating to this restriction.
-     * There is no obligation to return anything. If it is not appropriate to tell students
-     * about this rule, then just return ''.
-     *
-     * @return mixed a message, or array of messages, explaining the restriction
-     *         (may be '' if no message is appropriate).
-     */
-    public function description() {
-        global $CFG, $DB, $USER, $PAGE, $SESSION, $OUTPUT;
-
-        $quizid = $this->quizobj->get_quizid();
-        $cmid = $this->quizobj->get_cmid();
-        $return = '';
-        $seblink = new moodle_url('/mod/quiz/accessrule/seb/config.php',
-                                    ['cmid' => $cmid]);
-        is_https() ? $seblink->set_scheme('sebs') : $seblink->set_scheme('seb');
-        // Autologin area (only non admins).
-        if (!has_capability('moodle/site:config', context_system::instance(), $USER->id) &&
-            !is_siteadmin($USER->id)) {
-            // Delete previous keys.
-            delete_user_key('quizaccess_seb_autologin', $USER->id);
-            // Create a new key.
-            $iprestriction = getremoteaddr();
-            $validuntil = time() + 900; // Expires in 15 mins.
-            $key = create_user_key('quizaccess_seb_autologin', $USER->id, $cmid, $iprestriction, $validuntil);
-            $seblinkhttps = new moodle_url('/mod/quiz/accessrule/seb/config.php', ['cmid' => $cmid]);
-            $params = ['id' => $cmid, 'userid' => $USER->id, 'key' => $key, 'urltogo' => $seblinkhttps];
-            $autologinurl = new moodle_url('/mod/quiz/accessrule/seb_autologin/sebclientautologin.php?',
-                                        $params);
-            is_https() ? $autologinurl->set_scheme('sebs') : $autologinurl->set_scheme('seb');
-            $return .= '
-                    <script type="text/javascript" charset="utf-8">
-                    window.onload = function(event) {
-                        var els = document.querySelectorAll("a[href=\'' . $seblink->out() . '\']");
-                        for (var i = 0, l = els.length; i < l; i++) {
-                            var el = els[i];
-                            el.setAttribute("href", "'. $autologinurl->out(false) . '");
-                        }
-                    };
-                    </script>
-            ';
+        if (!settings::enabled()) {
+            return;
         }
-        return $return;
+        $component = 'quizaccess_seb_autologin';
 
+        $mform->addElement('header', 'seb_autologinheader', get_string('pluginname', $component));
+
+        $mform->addElement('selectyesno', 'sebautologinenabled', get_string('enableseb_autologin', $component));
+        $mform->setType('sebautologinenabled', PARAM_INT);
+        $mform->setDefault('sebautologinenabled', settings::default_launch() ? 1 : 0);
+        $mform->addHelpButton('sebautologinenabled', 'enableseb_autologin', $component);
+        // The launch button only exists when Moodle serves the configuration (manual, template, upload).
+        $mform->disabledIf('sebautologinenabled', 'seb_requiresafeexambrowser', 'in', [0, 4]);
+        if (!settings::launch_enabled()) {
+            $mform->hardFreeze('sebautologinenabled');
+            $mform->addElement(
+                'static',
+                'sebautologinenabledinfo',
+                '',
+                \core\output\html_writer::span(get_string('launchdisabledsite', $component), 'small')
+            );
+        }
+
+        $mform->addElement('selectyesno', 'sebautologinportal', get_string('enableportal', $component));
+        $mform->setType('sebautologinportal', PARAM_INT);
+        $mform->setDefault('sebautologinportal', settings::default_portal() ? 1 : 0);
+        $mform->addHelpButton('sebautologinportal', 'enableportal', $component);
+        $mform->disabledIf('sebautologinportal', 'seb_requiresafeexambrowser', 'eq', 0);
+        if (!settings::portal_enabled()) {
+            $mform->hardFreeze('sebautologinportal');
+            $mform->addElement(
+                'static',
+                'sebautologinportalinfo',
+                '',
+                \core\output\html_writer::span(get_string('portaldisabledsite', $component), 'small')
+            );
+        }
     }
+
     /**
-     * Save any submitted settings when the quiz settings form is submitted.
+     * Save the rule settings when the quiz form is submitted.
      *
-     * @param stdClass $quiz the data from the quiz form, including $quiz->id
-     *      which is the id of the quiz being saved.
+     * @param stdClass $quiz Data from the quiz form, including $quiz->id.
      */
     public static function save_settings($quiz) {
         global $DB;
-        if (!isset($quiz->sebautologinenabled)) {
-            $quiz->sebautologinenabled = 0;
+
+        if (!settings::enabled()) {
+            // The fields were not on the form: keep what is stored.
+            return;
         }
-        $rec = $DB->get_record('quizaccess_seb_autologin', ['sebautologinquizid' => $quiz->id]);
-        if (!$rec) {
-            $record = new stdClass();
-            $record->sebautologinquizid = $quiz->id;
-            $record->sebautologinenabled = $quiz->sebautologinenabled;
-            $DB->insert_record('quizaccess_seb_autologin', $record);
-        } else {
-            $record = new stdClass();
-            $record->id = $rec->id;
-            $record->autologinquizid = $quiz->id;
-            $record->sebautologinenabled = $quiz->sebautologinenabled;
-            $DB->update_record('quizaccess_seb_autologin', $record);
+
+        $record = $DB->get_record('quizaccess_seb_autologin', ['sebautologinquizid' => $quiz->id]);
+        // Frozen fields are not submitted: keep the stored values.
+        $source = (settings::launch_enabled() || !$record) ? $quiz : $record;
+        $launch = !empty($source->sebautologinenabled);
+        $source = (settings::portal_enabled() || !$record) ? $quiz : $record;
+        $portal = !empty($source->sebautologinportal);
+
+        $data = (object)[
+            'sebautologinquizid' => $quiz->id,
+            'sebautologinenabled' => (int)$launch,
+            'sebautologinportal' => (int)$portal,
+        ];
+        if ($record) {
+            $data->id = $record->id;
+            $DB->update_record('quizaccess_seb_autologin', $data);
+        } else if ($launch || $portal) {
+            $DB->insert_record('quizaccess_seb_autologin', $data);
         }
     }
 
     /**
-     * Delete any rule-specific settings when the quiz is deleted.
+     * Delete the rule settings when the quiz is deleted.
      *
-     * @param stdClass $quiz the data from the database, including $quiz->id
-     *      which is the id of the quiz being deleted.
+     * @param stdClass $quiz Data from the database, including $quiz->id.
      */
     public static function delete_settings($quiz) {
         global $DB;
@@ -155,27 +141,80 @@ class quizaccess_seb_autologin extends access_rule_base {
     }
 
     /**
-     * Return the bits of SQL needed to load all the settings from all the access
-     * plugins in one DB query.
+     * SQL to load the rule settings together with the quiz.
      *
-     * @param int $quizid the id of the quiz we are loading settings for. This
-     *     can also be accessed as quiz.id in the SQL. (quiz is a table alisas for {quiz}.)
-     * @return array with three elements:
-     *     1. fields: any fields to add to the select list. These should be alised
-     *        if neccessary so that the field name starts the name of the plugin.
-     *     2. joins: any joins (should probably be LEFT JOINS) with other tables that
-     *        are needed.
-     *     3. params: array of placeholder values that are needed by the SQL. You must
-     *        used named placeholders, and the placeholder names should start with the
-     *        plugin name, to avoid collisions.
+     * @param int $quizid Quiz id, also available as quiz.id in the SQL.
+     * @return array Fields, joins and parameters.
      */
     public static function get_settings_sql($quizid): array {
-
         return [
-            'seb_autologin.id as seb_autologinid, seb_autologin.sebautologinquizid as sebautologinquizid,
-             seb_autologin.sebautologinenabled as sebautologinenabled',
-            'LEFT JOIN {quizaccess_seb_autologin} seb_autologin ON seb_autologin.sebautologinquizid = quiz.id',
+            'sebautologin.sebautologinenabled AS sebautologinenabled, ' .
+                'sebautologin.sebautologinportal AS sebautologinportal',
+            'LEFT JOIN {quizaccess_seb_autologin} sebautologin ON sebautologin.sebautologinquizid = quiz.id',
             [],
         ];
+    }
+
+    /**
+     * Tell eligible students that SEB will sign them in, and wire up the launch button.
+     *
+     * @return string
+     */
+    public function description() {
+        global $PAGE;
+
+        if (!$this->offers_launch()) {
+            return '';
+        }
+
+        $cmid = (int)$this->quizobj->get_cmid();
+        $launchurl = new \core\url(
+            '/mod/quiz/accessrule/seb_autologin/launch.php',
+            ['cmid' => $cmid, 'sesskey' => sesskey()]
+        );
+        $PAGE->requires->js_call_amd('quizaccess_seb_autologin/launch', 'init', [$cmid, $launchurl->out(false)]);
+
+        return get_string('studentinfo', 'quizaccess_seb_autologin');
+    }
+
+    /**
+     * Whether the current user gets the auto-login launch button on this page.
+     *
+     * @return bool
+     */
+    private function offers_launch(): bool {
+        global $USER;
+
+        // Also called by web services (mod_quiz_get_quiz_access_information) where there is no page to change.
+        if ((defined('WS_SERVER') && WS_SERVER) || (defined('AJAX_SCRIPT') && AJAX_SCRIPT) || CLI_SCRIPT) {
+            return false;
+        }
+
+        // Inside SEB the button would only reconfigure the browser that is already signed in.
+        if (str_contains((string)\core_useragent::get_user_agent_string(), 'SEB')) {
+            return false;
+        }
+
+        if (!is_https() || !isloggedin() || isguestuser()) {
+            return false;
+        }
+
+        $state = quiz_state::load((int)$this->quizobj->get_quizid());
+        $context = $this->quizobj->get_context();
+        if (!$state->launch_available() || !has_capability('mod/quiz:attempt', $context)) {
+            return false;
+        }
+
+        try {
+            $user = \core\user::get_user((int)$USER->id, '*', MUST_EXIST);
+            user_guard::require_active($user);
+            if (user_guard::is_privileged((int)$USER->id)) {
+                return false;
+            }
+            user_guard::require_allowed_role((int)$USER->id, $context);
+        } catch (\core\exception\moodle_exception $e) {
+            return false;
+        }
+        return true;
     }
 }

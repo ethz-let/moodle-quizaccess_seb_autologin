@@ -1,0 +1,103 @@
+<?php
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+/**
+ * Shared auto-login endpoint: redeems a launch key inside SEB and signs the student in.
+ *
+ * @package    quizaccess_seb_autologin
+ * @copyright  2024 ETH Zurich (moodle@id.ethz.ch)
+ * @author     Nexterday {@link https://github.com/Nexterday}
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+// The key replaces the login, so this page cannot require one.
+// phpcs:disable moodle.Files.RequireLogin.Missing
+
+use quizaccess_seb_autologin\event\autologin_completed;
+use quizaccess_seb_autologin\local\key_manager;
+use quizaccess_seb_autologin\local\launch_urls;
+use quizaccess_seb_autologin\local\refusal;
+use quizaccess_seb_autologin\local\settings;
+use quizaccess_seb_autologin\local\user_guard;
+
+require(__DIR__ . '/../../../../config.php');
+
+$cmid = required_param('id', PARAM_INT);
+$userid = required_param('userid', PARAM_INT);
+$key = required_param('key', PARAM_ALPHANUM);
+$next = optional_param('next', launch_urls::NEXT_CONFIG, PARAM_ALPHA);
+
+// Keep the key out of the page URL, so it is never written to logs or links.
+$PAGE->set_url(new \core\url('/mod/quiz/accessrule/seb_autologin/autologin.php'));
+$PAGE->set_context(\core\context\system::instance());
+
+$cm = get_coursemodule_from_id('quiz', $cmid, 0, false, MUST_EXIST);
+$context = \core\context\module::instance($cm->id);
+
+$target = $next === launch_urls::NEXT_QUIZ
+    ? new \core\url('/mod/quiz/view.php', ['id' => $cm->id])
+    : new \core\url('/mod/quiz/accessrule/seb_autologin/middleman.php', ['cmid' => $cm->id]);
+
+// Safe Exam Browser may request the URL twice: the second request already carries the session.
+if (isloggedin() && !isguestuser()) {
+    if ((int)$USER->id === $userid) {
+        redirect($target);
+    }
+    refusal::fail(
+        new \core\exception\moodle_exception('error:otheruserloggedin', 'quizaccess_seb_autologin'),
+        $context,
+        null
+    );
+}
+
+if (!settings::enabled()) {
+    refusal::fail(new \core\exception\moodle_exception('error:disabled', 'quizaccess_seb_autologin'), $context, null);
+}
+if (!is_https()) {
+    refusal::fail(
+        new \core\exception\moodle_exception('error:httpsrequired', 'quizaccess_seb_autologin'),
+        $context,
+        null
+    );
+}
+
+try {
+    $record = key_manager::redeem($key, (int)$cm->id, $userid);
+} catch (\core\exception\moodle_exception $e) {
+    refusal::fail($e, $context, null);
+}
+
+$user = get_complete_user_data('id', $record->userid);
+try {
+    if (!$user) {
+        throw new \core\exception\moodle_exception('error:usernotfound', 'quizaccess_seb_autologin');
+    }
+    // Checked again on redemption: roles, enrolments or suspension may have changed since the key was minted.
+    user_guard::require_eligible($user, $cm);
+} catch (\core\exception\moodle_exception $e) {
+    refusal::fail($e, $context, $record->userid);
+}
+
+complete_user_login($user);
+\core\session\manager::apply_concurrent_login_limit($user->id, session_id());
+
+autologin_completed::create([
+    'context' => $context,
+    'userid' => $user->id,
+    'other' => ['next' => $next === launch_urls::NEXT_QUIZ ? launch_urls::NEXT_QUIZ : launch_urls::NEXT_CONFIG],
+])->trigger();
+
+redirect($target);
