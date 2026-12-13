@@ -34,7 +34,7 @@ function xmldb_quizaccess_seb_autologin_upgrade($oldversion) {
 
     $dbman = $DB->get_manager();
 
-    if ($oldversion < 2026121300) {
+    if ($oldversion < 2026121302) {
         // Sites coming from the ETH Zurich 1.x releases have the settings table without the portal column.
         // Some forks never created the table at all, so make sure it exists first.
         $table = new xmldb_table('quizaccess_seb_autologin');
@@ -59,7 +59,7 @@ function xmldb_quizaccess_seb_autologin_upgrade($oldversion) {
         // Keys minted by 1.x were valid for 15 minutes and are not usable by the new endpoints.
         $DB->delete_records('user_private_key', ['script' => 'quizaccess_seb_autologin']);
 
-        upgrade_plugin_savepoint(true, 2026121300, 'quizaccess', 'seb_autologin');
+        upgrade_plugin_savepoint(true, 2026121302, 'quizaccess', 'seb_autologin');
     }
 
     return true;
