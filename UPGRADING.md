@@ -2,6 +2,20 @@
 
 Copyright 2024 ETH Zurich. Author: Nexterday (https://github.com/Nexterday). GNU GPL v3 or later.
 
+## 2.1.0 (2026121400)
+
+### Added
+
+- Launch button states: "Starting Safe Exam Browser..." while locked, then "Launch Safe Exam Browser again", announced to screen readers.
+- Setting "Launch button pause" (`relaunchcooldown`, default 10 seconds).
+- A sign-in page inside SEB for used, expired or refused launch links, with the next steps and a "Sign in manually" button.
+- Student flowcharts (`docs/student-flow.md`) and the exam portal integration guide (`docs/portal-integration.md`).
+
+### Changed
+
+- Creating a key no longer deletes the student's other unused keys; only expired ones are removed and at most five pending keys are kept. A double click or a second launch no longer invalidates the first link.
+- `launch.php` with an outdated session key returns to the quiz page with a notice instead of an error.
+
 ## 2.0.0 (2026121300)
 
 Upgrade from the ETH Zurich 1.x releases (up to 2026120600) by replacing the directory and running the Moodle upgrade.

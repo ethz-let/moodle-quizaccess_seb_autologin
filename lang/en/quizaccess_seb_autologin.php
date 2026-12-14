@@ -25,6 +25,8 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+$string['autologinfailed'] = 'Automatic sign-in did not work';
+$string['autologinfailed_help'] = 'Close Safe Exam Browser and start it again from the quiz page or the exam portal. Every start creates a new sign-in link, so you do not need to reload the page first. You can also sign in here with your Moodle account.';
 $string['enableportal'] = 'Allow launches from an exam portal';
 $string['enableportal_help'] = 'When enabled, an exam portal connected through the "SEB Autologin Portal Service" can request a Safe Exam Browser launch for an enrolled student of this quiz (mode 2). The portal authenticates the student itself, then receives a single-use launch link or configuration file from Moodle.
 
@@ -60,8 +62,13 @@ $string['eventlaunchkeycreated'] = 'Safe Exam Browser launched with auto-login';
 $string['eventportallaunchcreated'] = 'Safe Exam Browser launch requested by exam portal';
 $string['eventportalsetupchanged'] = 'Exam portal service account changed';
 $string['handover'] = 'Signed in. Loading the exam configuration...';
+$string['launchagain'] = 'Launch Safe Exam Browser again';
+$string['launchagainhelp'] = 'Safe Exam Browser did not open, was closed or stopped? Click the button again. Each click creates a new sign-in link, no page reload needed.';
 $string['launchdisabledsite'] = 'Launching from the quiz page is disabled in the site administration.';
+$string['launchrefreshed'] = 'The quiz page was out of date. Click "Launch Safe Exam Browser" again.';
 $string['launchseb'] = 'Launch Safe Exam Browser';
+$string['launchstarting'] = 'Starting Safe Exam Browser...';
+$string['launchstartinghelp'] = 'Safe Exam Browser is starting and signs you in automatically. Allow the browser to open it if asked.';
 $string['pluginname'] = 'SEB auto-login';
 $string['portalaccount'] = 'Service account';
 $string['portalcheck'] = 'Check';
@@ -147,9 +154,12 @@ $string['settings:redeemgrace'] = 'Grace period after first use';
 $string['settings:redeemgrace_desc'] = 'Safe Exam Browser can request a launch link twice. A used key stays valid for this time, then it is removed. Set 0 for strictly single-use keys.';
 $string['settings:redirectdelay'] = 'Hand-over delay';
 $string['settings:redirectdelay_desc'] = 'Time the hand-over page waits before Safe Exam Browser loads the quiz configuration, after signing in from a launch link.';
+$string['settings:relaunchcooldown'] = 'Launch button pause';
+$string['settings:relaunchcooldown_desc'] = 'After a click, the launch button shows "Starting Safe Exam Browser..." for this time and ignores further clicks, then offers to launch again. Every launch creates a new key, so students never need to reload the quiz page. Between 1 and 60 seconds.';
 $string['settings:userinfoenabled'] = 'User information for SEB clients';
 $string['settings:userinfoenabled_desc'] = 'Answer requests to /mod/quiz/accessrule/seb_autologin/userinfo.php with the id, username, e-mail and ID number of the signed-in user, in X-LMS-USER-* headers.';
-$string['studentinfo'] = 'Safe Exam Browser signs you in automatically when you start it with the button on this page.';
+$string['signinmanually'] = 'Sign in manually';
+$string['studentinfo'] = 'Safe Exam Browser signs you in automatically when you start it with the button on this page. If it closes, click the button again; no page reload is needed.';
 $string['taskpurgeexpiredkeys'] = 'Delete expired Safe Exam Browser launch keys';
 $string['tokencopied'] = 'Token copied to clipboard';
 $string['warning:configkeychanged'] = 'The configuration file contains a per-student start URL, so its Config Key differs from the one the quiz expects. Use the launch link, or set the quiz to use the SEB client configuration.';

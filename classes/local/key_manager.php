@@ -37,10 +37,14 @@ final class key_manager {
     /** Script name of the keys in user_private_key. */
     public const SCRIPT = 'quizaccess_seb_autologin';
 
+    /** Pending keys kept per user; older ones are dropped when a new key is created. */
+    public const MAX_PENDING = 5;
+
     /**
-     * Create a key for a user and quiz, replacing any earlier key of that user.
+     * Create a key for a user and quiz.
      *
-     * Only one launch per user is pending at a time, which keeps the table small at exam start.
+     * Earlier keys that are still valid are kept, so a double click or a slow SEB start never invalidates
+     * the key SEB is about to use. Expired keys of the user are removed and at most MAX_PENDING stay.
      *
      * @param int $userid The student.
      * @param int $cmid The quiz course module.
@@ -49,8 +53,24 @@ final class key_manager {
      * @return stdClass With key (string) and validuntil (int).
      */
     public static function mint(int $userid, int $cmid, int $lifetime, ?string $iprestriction): stdClass {
-        $validuntil = time() + $lifetime;
-        delete_user_key(self::SCRIPT, $userid);
+        global $DB;
+
+        $now = time();
+        $DB->delete_records_select(
+            'user_private_key',
+            'script = :script AND userid = :userid AND validuntil > 0 AND validuntil < :now',
+            ['script' => self::SCRIPT, 'userid' => $userid, 'now' => $now]
+        );
+        $pending = $DB->get_fieldset_sql(
+            'SELECT id FROM {user_private_key} WHERE script = :script AND userid = :userid ORDER BY id DESC',
+            ['script' => self::SCRIPT, 'userid' => $userid]
+        );
+        $surplus = array_slice($pending, self::MAX_PENDING - 1);
+        if ($surplus) {
+            $DB->delete_records_list('user_private_key', 'id', $surplus);
+        }
+
+        $validuntil = $now + $lifetime;
         $key = create_user_key(self::SCRIPT, $userid, $cmid, $iprestriction ?: null, $validuntil);
         return (object)['key' => $key, 'validuntil' => $validuntil];
     }

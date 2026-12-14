@@ -16,6 +16,7 @@ This access rule moves the login out of SEB. Students authenticate in their norm
 - **Mode 1, launch from the quiz page.** The "Launch Safe Exam Browser" button of the core SEB rule signs the student in inside SEB. The key is created when the button is clicked, not when the page loads.
 - **Mode 2, launch from an exam portal.** A portal that authenticates students itself calls the `quizaccess_seb_autologin_get_seb_config` web service and receives a `sebs://` launch link, a per-student `.seb` file, or both.
 - **Config Key stays valid.** The launch link signs in while SEB downloads the quiz configuration from Moodle, so the configuration and its Config Key are unchanged.
+- **Smooth relaunch.** The button locks briefly after a click and then offers "Launch Safe Exam Browser again"; each click gets a fresh key, so no page reload is needed after a crash.
 - **Single-use keys** in the core `user_private_key` table, bound to the user and the quiz, with a configurable lifetime, an optional IP binding and a short grace period for SEB's duplicate request.
 - **No privilege escalation.** Site administrators, holders of `moodle/site:config` and portal service accounts are never signed in with a key. Roles can be allowed or denied site-wide.
 - **Eligibility is checked twice**, when the key is created and when it is redeemed: active account, enabled authentication, active enrolment, `mod/quiz:attempt`, quiz visibility and roles.
@@ -42,6 +43,15 @@ This access rule moves the login out of SEB. Students authenticate in their norm
 
 Without JavaScript the button keeps its normal target and the student signs in inside SEB as before.
 
+**Launching again.** Every click creates a new key, so a student whose SEB crashed, was closed or was blocked can launch again from the same page without reloading it:
+
+- After a click the button shows "Starting Safe Exam Browser..." and is locked for a few seconds (setting "Launch button pause", 10 s by default). It then turns into "Launch Safe Exam Browser again".
+- Earlier keys that SEB has not used yet stay valid, so a double click never breaks the first launch. At most five unused keys are kept per student.
+- When the quiz page was open longer than the session key allows, the click reloads the quiz page with a short notice instead of showing an error. The next click launches.
+- When SEB opens a link that is used or expired, it shows "Automatic sign-in did not work" with the next steps and a "Sign in manually" button, instead of an error page.
+
+See the [student guide](docs/student-flow.md) for flowcharts of both modes.
+
 ### Mode 2: launch from an exam portal
 
 1. The student signs in to the portal (for example with Entra ID) in the normal browser.
@@ -50,6 +60,8 @@ Without JavaScript the button keeps its normal target and the student signs in i
    - `launchurl`: a `sebs://` link that works like mode 1. The portal redirects the browser to it.
    - `sebxml`: the quiz configuration with its `startURL` replaced by the tokenised `autologin.php` URL. The portal streams it with `Content-Type: application/seb`.
 4. SEB starts, `autologin.php` redeems the key and the student lands in the quiz.
+
+The portal must call the web service on every click of its start button and never reuse a `launchurl`; the student can then start again after a crash exactly as in mode 1. The [portal integration guide](docs/portal-integration.md) has the setup flowchart for both sides, the runtime sequence and an example start button.
 
 ### Choosing the delivery for mode 2
 
@@ -63,6 +75,11 @@ SEB computes the Config Key over the whole configuration file, including `startU
 | Yes, use SEB client configuration | Not available | Works when no Browser Exam Keys are listed |
 
 Use the launch link wherever possible. Use the configuration file only for quizzes in client configuration mode, protect it with a settings password in the SEB Config Tool, and add network restrictions or a quiz password for defence in depth. The setting "What the portal receives" limits the response to one delivery.
+
+## Documentation
+
+- [Student guide](docs/student-flow.md): what students see in both modes and how to start again ([mode 1](docs/images/student-flow-1.svg), [mode 2](docs/images/student-flow-2.svg)).
+- [Exam portal integration](docs/portal-integration.md): setup on the Moodle and portal side, runtime sequence, rules and troubleshooting ([overview](docs/images/portal-integration-1.svg), [setup](docs/images/portal-integration-2.svg), [runtime](docs/images/portal-integration-3.svg)).
 
 ## Requirements
 
@@ -110,6 +127,7 @@ Install over the old directory and run the upgrade. Existing quiz settings are k
 | Enable for new quizzes (mode 1) | Off | Default on new quizzes. |
 | Launch key lifetime | 60 s | 10 s to 15 min. |
 | Bind launch keys to the IP address | On | Turn off only if the browser and SEB reach Moodle through different addresses. |
+| Launch button pause | 10 s | 1 to 60 s. How long the launch button stays locked after a click. |
 | Hand-over delay | 5 s | Wait before SEB loads the configuration after signing in through a launch link. |
 | Enable exam portal launches | Off | Mode 2 site switch. |
 | Enable for new quizzes (mode 2) | Off | Default on new quizzes. |
@@ -188,7 +206,7 @@ Portal examples for Node.js (Express), PHP and Python (FastAPI) with Microsoft E
 
 | Path | Purpose |
 |---|---|
-| `launch.php?cmid=&sesskey=` | Mode 1 launcher (logged-in students). |
+| `launch.php?cmid=&sesskey=` | Mode 1 launcher (logged-in students). With an outdated `sesskey` it returns to the quiz page. |
 | `autologin.php?id=&userid=&key=&next=` | Redeems a key inside SEB. `next=config` continues to the configuration download, `next=quiz` to the quiz. |
 | `middleman.php?cmid=` | Hand-over page before the configuration download. |
 | `userinfo.php` | Returns the signed-in user as `X-LMS-USER-ID`, `X-LMS-USER-USERNAME`, `X-LMS-USER-EMAIL` and `X-LMS-USER-IDNUMBER` headers for SEB clients; `0` when nobody is signed in. |

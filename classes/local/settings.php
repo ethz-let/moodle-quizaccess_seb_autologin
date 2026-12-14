@@ -50,6 +50,9 @@ final class settings {
     /** Default delay of the hand-over page, in seconds. */
     public const DEFAULT_REDIRECT_DELAY = 5;
 
+    /** Default time the launch button stays in the starting state, in seconds. */
+    public const DEFAULT_RELAUNCH_COOLDOWN = 10;
+
     /** Lifetimes are clamped to this range, in seconds. */
     public const MIN_LIFETIME = 10;
 
@@ -250,5 +253,16 @@ final class settings {
      */
     public static function default_portal(): bool {
         return !empty(self::get('defaultportal'));
+    }
+
+    /**
+     * Seconds the launch button stays in the "starting" state after a click.
+     *
+     * @return int Seconds.
+     */
+    public static function relaunch_cooldown(): int {
+        $value = self::get('relaunchcooldown');
+        $value = ($value === false || $value === '') ? self::DEFAULT_RELAUNCH_COOLDOWN : (int)$value;
+        return max(1, min(60, $value));
     }
 }

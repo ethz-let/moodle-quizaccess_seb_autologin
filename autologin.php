@@ -51,44 +51,36 @@ $target = $next === launch_urls::NEXT_QUIZ
     ? new \core\url('/mod/quiz/view.php', ['id' => $cm->id])
     : new \core\url('/mod/quiz/accessrule/seb_autologin/middleman.php', ['cmid' => $cm->id]);
 
-// Safe Exam Browser may request the URL twice: the second request already carries the session.
-if (isloggedin() && !isguestuser()) {
-    if ((int)$USER->id === $userid) {
-        redirect($target);
+$relateduserid = null;
+try {
+    // Safe Exam Browser may request the URL twice: the second request already carries the session.
+    if (isloggedin() && !isguestuser()) {
+        if ((int)$USER->id === $userid) {
+            redirect($target);
+        }
+        throw new \core\exception\moodle_exception('error:otheruserloggedin', 'quizaccess_seb_autologin');
     }
-    refusal::fail(
-        new \core\exception\moodle_exception('error:otheruserloggedin', 'quizaccess_seb_autologin'),
-        $context,
-        null
-    );
-}
+    if (!settings::enabled()) {
+        throw new \core\exception\moodle_exception('error:disabled', 'quizaccess_seb_autologin');
+    }
+    if (!is_https()) {
+        throw new \core\exception\moodle_exception('error:httpsrequired', 'quizaccess_seb_autologin');
+    }
 
-if (!settings::enabled()) {
-    refusal::fail(new \core\exception\moodle_exception('error:disabled', 'quizaccess_seb_autologin'), $context, null);
-}
-if (!is_https()) {
-    refusal::fail(
-        new \core\exception\moodle_exception('error:httpsrequired', 'quizaccess_seb_autologin'),
-        $context,
-        null
-    );
-}
-
-try {
     $record = key_manager::redeem($key, (int)$cm->id, $userid);
-} catch (\core\exception\moodle_exception $e) {
-    refusal::fail($e, $context, null);
-}
+    $relateduserid = $record->userid;
 
-$user = get_complete_user_data('id', $record->userid);
-try {
+    $user = get_complete_user_data('id', $record->userid);
     if (!$user) {
         throw new \core\exception\moodle_exception('error:usernotfound', 'quizaccess_seb_autologin');
     }
     // Checked again on redemption: roles, enrolments or suspension may have changed since the key was minted.
     user_guard::require_eligible($user, $cm);
 } catch (\core\exception\moodle_exception $e) {
-    refusal::fail($e, $context, $record->userid);
+    // A used or expired key is common after SEB was closed or restarted: explain how to continue
+    // instead of showing a bare error.
+    refusal::log($e, $context, $relateduserid);
+    refusal::show_page($e, $cm);
 }
 
 complete_user_login($user);

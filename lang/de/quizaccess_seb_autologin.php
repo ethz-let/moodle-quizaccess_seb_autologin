@@ -25,6 +25,8 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+$string['autologinfailed'] = 'Die automatische Anmeldung hat nicht funktioniert';
+$string['autologinfailed_help'] = 'Schliessen Sie den Safe Exam Browser und starten Sie ihn erneut über die Testseite oder das Prüfungsportal. Jeder Start erzeugt einen neuen Anmeldelink, die Seite muss dafür nicht neu geladen werden. Sie können sich auch hier mit Ihrem Moodle-Konto anmelden.';
 $string['enableportal'] = 'Starts aus einem Prüfungsportal erlauben';
 $string['enableportal_help'] = 'Wenn aktiviert, kann ein über den «SEB Autologin Portal Service» verbundenes Prüfungsportal für eingeschriebene Teilnehmende dieses Tests einen Start des Safe Exam Browser anfordern (Modus 2). Das Portal authentifiziert die Person selbst und erhält von Moodle einen einmal verwendbaren Startlink oder eine Konfigurationsdatei.
 
@@ -60,8 +62,13 @@ $string['eventlaunchkeycreated'] = 'Safe Exam Browser mit automatischer Anmeldun
 $string['eventportallaunchcreated'] = 'Start des Safe Exam Browser vom Prüfungsportal angefordert';
 $string['eventportalsetupchanged'] = 'Dienstkonto des Prüfungsportals geändert';
 $string['handover'] = 'Angemeldet. Die Prüfungskonfiguration wird geladen...';
+$string['launchagain'] = 'Safe Exam Browser erneut starten';
+$string['launchagainhelp'] = 'Der Safe Exam Browser hat sich nicht geöffnet, wurde geschlossen oder ist abgebrochen? Klicken Sie erneut auf die Schaltfläche. Jeder Klick erzeugt einen neuen Anmeldelink, ohne dass die Seite neu geladen werden muss.';
 $string['launchdisabledsite'] = 'Starts von der Testseite sind in der Website-Administration deaktiviert.';
+$string['launchrefreshed'] = 'Die Testseite war veraltet. Klicken Sie erneut auf «Safe Exam Browser starten».';
 $string['launchseb'] = 'Safe Exam Browser starten';
+$string['launchstarting'] = 'Safe Exam Browser wird gestartet...';
+$string['launchstartinghelp'] = 'Der Safe Exam Browser startet und meldet Sie automatisch an. Erlauben Sie dem Browser, ihn zu öffnen, falls er nachfragt.';
 $string['pluginname'] = 'SEB-Auto-Login';
 $string['portalaccount'] = 'Dienstkonto';
 $string['portalcheck'] = 'Prüfung';
@@ -147,9 +154,12 @@ $string['settings:redeemgrace'] = 'Nachfrist nach erster Verwendung';
 $string['settings:redeemgrace_desc'] = 'Der Safe Exam Browser kann einen Startlink zweimal abrufen. Ein verwendeter Schlüssel bleibt so lange gültig und wird danach entfernt. 0 macht Schlüssel strikt einmal verwendbar.';
 $string['settings:redirectdelay'] = 'Verzögerung der Übergabeseite';
 $string['settings:redirectdelay_desc'] = 'Wartezeit der Übergabeseite, bevor der Safe Exam Browser nach der Anmeldung über einen Startlink die Testkonfiguration lädt.';
+$string['settings:relaunchcooldown'] = 'Pause der Startschaltfläche';
+$string['settings:relaunchcooldown_desc'] = 'Nach einem Klick zeigt die Startschaltfläche für diese Zeit «Safe Exam Browser wird gestartet...» und ignoriert weitere Klicks, danach bietet sie einen erneuten Start an. Jeder Start erzeugt einen neuen Schlüssel, die Testseite muss nie neu geladen werden. Zwischen 1 und 60 Sekunden.';
 $string['settings:userinfoenabled'] = 'Nutzerinformationen für SEB-Clients';
 $string['settings:userinfoenabled_desc'] = 'Beantwortet Anfragen an /mod/quiz/accessrule/seb_autologin/userinfo.php mit ID, Anmeldename, E-Mail und ID-Nummer der angemeldeten Person in X-LMS-USER-*-Headern.';
-$string['studentinfo'] = 'Der Safe Exam Browser meldet Sie automatisch an, wenn Sie ihn mit der Schaltfläche auf dieser Seite starten.';
+$string['signinmanually'] = 'Selbst anmelden';
+$string['studentinfo'] = 'Der Safe Exam Browser meldet Sie automatisch an, wenn Sie ihn mit der Schaltfläche auf dieser Seite starten. Schliesst er sich, klicken Sie einfach erneut auf die Schaltfläche; die Seite muss nicht neu geladen werden.';
 $string['taskpurgeexpiredkeys'] = 'Abgelaufene Startschlüssel für den Safe Exam Browser löschen';
 $string['tokencopied'] = 'Token in die Zwischenablage kopiert';
 $string['warning:configkeychanged'] = 'Die Konfigurationsdatei enthält eine personenbezogene Start-URL, daher weicht ihr Config Key vom erwarteten Wert des Tests ab. Verwenden Sie den Startlink oder stellen Sie den Test auf die SEB-Client-Konfiguration um.';

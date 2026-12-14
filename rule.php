@@ -172,7 +172,11 @@ class quizaccess_seb_autologin extends access_rule_base {
             '/mod/quiz/accessrule/seb_autologin/launch.php',
             ['cmid' => $cmid, 'sesskey' => sesskey()]
         );
-        $PAGE->requires->js_call_amd('quizaccess_seb_autologin/launch', 'init', [$cmid, $launchurl->out(false)]);
+        $PAGE->requires->js_call_amd(
+            'quizaccess_seb_autologin/launch',
+            'init',
+            [$cmid, $launchurl->out(false), settings::relaunch_cooldown()]
+        );
 
         return get_string('studentinfo', 'quizaccess_seb_autologin');
     }

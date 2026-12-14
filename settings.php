@@ -118,6 +118,18 @@ if ($hassiteconfig) {
     $settings->hide_if("{$component}/bindlaunchip", "{$component}/launchenabled");
 
     $setting = new admin_setting_configduration(
+        "{$component}/relaunchcooldown",
+        get_string('settings:relaunchcooldown', $component),
+        get_string('settings:relaunchcooldown_desc', $component),
+        config::DEFAULT_RELAUNCH_COOLDOWN,
+        1
+    );
+    $setting->set_min_duration(1);
+    $setting->set_max_duration(60);
+    $settings->add($setting);
+    $settings->hide_if("{$component}/relaunchcooldown", "{$component}/launchenabled");
+
+    $setting = new admin_setting_configduration(
         "{$component}/redirectdelay",
         get_string('settings:redirectdelay', $component),
         get_string('settings:redirectdelay_desc', $component),
