@@ -11,30 +11,30 @@ This guide is for the developers and administrators who connect an exam portal t
 
 ```mermaid
 flowchart LR
-    subgraph Student device
-        BR[Normal browser]
-        SEB[Safe Exam Browser]
+    subgraph SD ["Student device"]
+        BR["Normal browser"]
+        SEB["Safe Exam Browser"]
     end
     subgraph Portal
-        P[Portal backend]
-        IDP[(Identity provider<br/>e.g. Entra ID)]
+        P["Portal backend"]
+        IDP[("Identity provider e.g. Entra ID")]
     end
     subgraph Moodle
-        WS[REST web service<br/>get_seb_config]
-        AL[autologin.php]
-        CFG[SEB config.php]
-        Q[Quiz]
+        WS["REST web service get_seb_config"]
+        AL["autologin.php"]
+        CFG["SEB config.php"]
+        Q["Quiz"]
     end
-    BR -- 1. sign in --> IDP
-    BR -- 2. click start --> P
-    P -- 3. token + cmid + user + IP --> WS
-    WS -- 4. launchurl / sebxml --> P
-    P -- 5. redirect sebs:// or stream .seb --> BR
-    BR -- 6. opens --> SEB
-    SEB -- 7. redeem key --> AL
-    AL -- 8a. launch link --> CFG
+    BR -- "(1) sign in" --> IDP
+    BR -- "(2) click start" --> P
+    P -- "(3) token + cmid + user + IP" --> WS
+    WS -- "(4) launchurl / sebxml" --> P
+    P -- "(5) redirect sebs:// or stream .seb" --> BR
+    BR -- "(6) opens" --> SEB
+    SEB -- "(7) redeem key" --> AL
+    AL -- "(8a) launch link" --> CFG
     CFG --> Q
-    AL -- 8b. config file --> Q
+    AL -- "(8b) config file" --> Q
 ```
 
 ## Setup
@@ -43,27 +43,27 @@ Both sides must be set up before the first launch. The Moodle side is done once 
 
 ```mermaid
 flowchart TD
-    subgraph M [Moodle administrator]
-        M1[Install or upgrade the plugin] --> M2[Site administration > Plugins > Activity modules ><br/>Quiz > SEB auto-login: exam portal setup]
-        M2 --> M3[Enter the portal server IP addresses<br/>and click &quot;Set up or repair&quot;]
-        M3 --> M4[Moodle enables web services, REST and the<br/>webservice auth plugin, creates the service account,<br/>its role, the service authorisation and the token]
-        M4 --> M5[Copy the token. It is shown only once]
-        M5 --> M6[Settings: &quot;Match portal users by&quot; =<br/>username, e-mail or ID number]
-        M6 --> M7[Settings: &quot;What the portal receives&quot; =<br/>launch link, configuration file or both]
-        M7 --> M8[Each exam quiz: require SEB and set<br/>&quot;Allow launches from an exam portal&quot; = Yes]
-        M8 --> M9[Note the quiz course module id cmid<br/>from the quiz URL view.php?id=cmid]
+    subgraph M ["Moodle administrator"]
+        M1["Install or upgrade the plugin"] --> M2["Open the page Site administration, Plugins, Activity modules, Quiz, SEB auto-login: exam portal setup"]
+        M2 --> M3["Enter the portal server IP addresses and click 'Set up or repair'"]
+        M3 --> M4["Moodle enables web services, REST and the webservice auth plugin, creates the service account, its role, the service authorisation and the token"]
+        M4 --> M5["Copy the token. It is shown only once"]
+        M5 --> M6["Settings: 'Match portal users by' = username, e-mail or ID number"]
+        M6 --> M7["Settings: 'What the portal receives' = launch link, configuration file or both"]
+        M7 --> M8["Each exam quiz: require SEB and set 'Allow launches from an exam portal' = Yes"]
+        M8 --> M9["Note the quiz course module id cmid from the quiz URL view.php?id=cmid"]
     end
-    subgraph PS [Portal developer]
-        P1[Store MOODLE_URL and MOODLE_WS_TOKEN<br/>as server-side secrets] --> P2[Map each portal exam to its Moodle cmid]
-        P2 --> P3[Pick the identity claim that matches<br/>&quot;Match portal users by&quot;, e.g. UPN or e-mail]
-        P3 --> P4[Choose the delivery per exam:<br/>launch link, or .seb file for client configuration quizzes]
-        P4 --> P5[Build the start endpoint, see runtime flow]
-        P5 --> P6[Test with portal-examples/test-launch.sh]
+    subgraph PS ["Portal developer"]
+        P1["Store MOODLE_URL and MOODLE_WS_TOKEN as server-side secrets"] --> P2["Map each portal exam to its Moodle cmid"]
+        P2 --> P3["Pick the identity claim that matches 'Match portal users by', e.g. UPN or e-mail"]
+        P3 --> P4["Choose the delivery per exam: launch link, or .seb file for client configuration quizzes"]
+        P4 --> P5["Build the start endpoint, see runtime flow"]
+        P5 --> P6["Test with portal-examples/test-launch.sh"]
     end
-    M5 -. token, over a secure channel .-> P1
-    M9 -. cmid list .-> P2
-    M6 -. matching field .-> P3
-    M7 -. allowed delivery .-> P4
+    M5 -. "token, over a secure channel" .-> P1
+    M9 -. "cmid list" .-> P2
+    M6 -. "matching field" .-> P3
+    M7 -. "allowed delivery" .-> P4
 ```
 
 Checklist for the Moodle side, all visible on the setup page as status checks:
@@ -89,12 +89,12 @@ sequenceDiagram
     S->>B: Open portal
     B->>P: GET /exams
     P-->>B: Redirect to identity provider if needed
-    S->>B: Click "Start exam"
+    S->>B: Click 'Start exam'
     B->>P: GET /exam/{cmid}/launch
     P->>P: Check portal session and that the student may take this exam
-    P->>M: POST server.php wsfunction=quizaccess_seb_autologin_get_seb_config<br/>wstoken, cmid, username, ipaddress
+    P->>M: POST server.php wsfunction=quizaccess_seb_autologin_get_seb_config wstoken, cmid, username, ipaddress
     alt Student not eligible
-        M-->>P: {"errorcode": "error:noquizaccess", ...}
+        M-->>P: error error:noquizaccess
         P-->>B: Show a clear message, no SEB start
     else Launch link (manual, template or upload quizzes)
         M-->>P: launchurl (sebs://...autologin.php?...&next=config), expiresat
