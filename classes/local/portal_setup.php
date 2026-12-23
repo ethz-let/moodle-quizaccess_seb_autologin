@@ -199,6 +199,14 @@ final class portal_setup {
             );
         }
 
+        // Existing tokens carry their own restriction, which has to follow the account or the portal is locked out.
+        $DB->set_field(
+            'external_tokens',
+            'iprestriction',
+            $iprestriction !== '' ? $iprestriction : null,
+            ['externalserviceid' => $service->id, 'userid' => $user->id, 'tokentype' => EXTERNAL_TOKEN_PERMANENT]
+        );
+
         $token = null;
         if (
             !$DB->record_exists('external_tokens', ['externalserviceid' => $service->id, 'userid' => $user->id,
@@ -222,12 +230,20 @@ final class portal_setup {
      * @return string The new token.
      */
     public static function regenerate_token(string $iprestriction): string {
+        global $DB;
+
         $service = self::get_service();
         $user = self::get_user();
         if (!$service || !$user) {
             throw new \core\exception\moodle_exception('error:setupincomplete', 'quizaccess_seb_autologin');
         }
         self::delete_tokens();
+        $DB->set_field(
+            'external_services_users',
+            'iprestriction',
+            $iprestriction !== '' ? $iprestriction : null,
+            ['externalserviceid' => $service->id, 'userid' => $user->id]
+        );
         $token = self::create_token($service, (int)$user->id, $iprestriction);
 
         \quizaccess_seb_autologin\event\portal_setup_changed::create([

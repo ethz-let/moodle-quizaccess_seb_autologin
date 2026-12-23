@@ -85,7 +85,7 @@ final class user_guard {
 
         $context = \core\context\module::instance((int)$cm->id);
         if (
-            !is_enrolled($context->get_course_context(), $userid, '', true)
+            !can_access_course(get_course((int)$cm->course), $userid, '', true)
                 || !has_capability('mod/quiz:attempt', $context, $userid)
                 || !\core_availability\info_module::is_user_visible((int)$cm->id, $userid, true)
         ) {

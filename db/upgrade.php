@@ -62,5 +62,22 @@ function xmldb_quizaccess_seb_autologin_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026121300, 'quizaccess', 'seb_autologin');
     }
 
+    if ($oldversion < 2026122300) {
+        // The first defaults were too short for SEB on Windows, which opens the link up to three times while it
+        // starts. Replace them where they were stored unchanged, and keep every value an administrator chose.
+        $defaults = [
+            'redeemgrace' => ['10', '300'],
+            'launchkeylifetime' => ['60', '900'],
+            'portalkeylifetime' => ['60', '300'],
+        ];
+        foreach ($defaults as $name => [$old, $new]) {
+            if ((string)get_config('quizaccess_seb_autologin', $name) === $old) {
+                set_config($name, $new, 'quizaccess_seb_autologin');
+            }
+        }
+
+        upgrade_plugin_savepoint(true, 2026122300, 'quizaccess', 'seb_autologin');
+    }
+
     return true;
 }

@@ -42,7 +42,7 @@ use quizaccess_seb_autologin\local\user_guard;
 /**
  * Web service called server to server by an exam portal once it has authenticated the student.
  *
- * It mints a single-use key and returns two ways to hand it to Safe Exam Browser: a seb(s):// launch link
+ * It mints a short-lived key and returns two ways to hand it to Safe Exam Browser: a seb(s):// launch link
  * that keeps the quiz Config Key intact, and a configuration file whose startURL carries the key.
  */
 class get_seb_config extends external_api {
@@ -99,6 +99,11 @@ class get_seb_config extends external_api {
         $cm = get_coursemodule_from_id('quiz', $cmid, 0, false, MUST_EXIST);
         $context = \core\context\module::instance((int)$cm->id);
         require_capability('quizaccess/seb_autologin:generateconfig', $context);
+
+        if (!launch_urls::is_secure()) {
+            // The key could not be redeemed: autologin.php refuses to sign anyone in without https.
+            throw new \core\exception\moodle_exception('error:httpsrequired', 'quizaccess_seb_autologin');
+        }
 
         $state = quiz_state::load((int)$cm->instance);
         if (!$state->portal_available()) {
@@ -225,30 +230,21 @@ class get_seb_config extends external_api {
             return null;
         }
         $field = settings::portal_user_field();
-        $params = ['mnethostid' => $CFG->mnet_localhost_id, 'value' => $identifier];
-
-        switch ($field) {
-            case 'email':
-                // Identity providers send addresses in any case.
-                $where = $DB->sql_equal('email', ':value', false, false);
-                break;
-            case 'idnumber':
-                $where = 'idnumber = :value';
-                break;
-            default:
-                // Moodle stores usernames in lower case.
-                $params['value'] = \core_text::strtolower($identifier);
-                $where = 'username = :value';
-        }
+        // Usernames are stored in lower case and identity providers send addresses in any case; ID numbers are
+        // compared as they are.
+        $ignorecase = $field !== 'idnumber';
+        $normalise = static fn(string $value): string => $ignorecase ? \core_text::strtolower($value) : $value;
 
         $users = $DB->get_records_select(
             'user',
-            "{$where} AND mnethostid = :mnethostid AND deleted = 0",
-            $params,
-            'id',
-            '*',
-            0,
-            2
+            $DB->sql_equal($field, ':value', !$ignorecase) . ' AND mnethostid = :mnethostid AND deleted = 0',
+            ['value' => $identifier, 'mnethostid' => $CFG->mnet_localhost_id]
+        );
+        // Some database collations treat "muller" and "müller" as equal. Signing in the wrong person is the worst
+        // possible outcome here, so the match is decided in PHP.
+        $users = array_filter(
+            $users,
+            static fn(\stdClass $user): bool => $normalise($user->{$field}) === $normalise($identifier)
         );
         if (count($users) !== 1) {
             return null;

@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Mint and redeem single-use SEB auto-login keys.
+ * Mint and redeem short-lived SEB auto-login keys.
  *
  * @package    quizaccess_seb_autologin
  * @copyright  2024 ETH Zurich (moodle@id.ethz.ch)
@@ -28,7 +28,7 @@ namespace quizaccess_seb_autologin\local;
 use stdClass;
 
 /**
- * Mint and redeem single-use SEB auto-login keys.
+ * Mint and redeem short-lived SEB auto-login keys.
  *
  * Keys live in the core user_private_key table, bound to the user and to the quiz course module
  * (instance column), with an expiry and an optional IP restriction. Both launch modes share them.

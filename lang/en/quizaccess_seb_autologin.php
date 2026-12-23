@@ -28,13 +28,13 @@ defined('MOODLE_INTERNAL') || die();
 $string['autologinfailed'] = 'Automatic sign-in did not work';
 $string['autologinfailed_help'] = 'Close Safe Exam Browser and start it again from the quiz page or the exam portal. Every start creates a new sign-in link, so you do not need to reload the page first. You can also sign in here with your Moodle account.';
 $string['enableportal'] = 'Allow launches from an exam portal';
-$string['enableportal_help'] = 'When enabled, an exam portal connected through the "SEB Autologin Portal Service" can request a Safe Exam Browser launch for an enrolled student of this quiz (mode 2). The portal authenticates the student itself, then receives a single-use launch link or configuration file from Moodle.
+$string['enableportal_help'] = 'When enabled, an exam portal connected through the "SEB Autologin Portal Service" can request a Safe Exam Browser launch for an enrolled student of this quiz (mode 2). The portal authenticates the student itself, then receives a short-lived launch link or configuration file from Moodle.
 
 With the launch link, the quiz configuration stays unchanged and Config Key checks keep working. A per-student configuration file only passes the SEB checks when the quiz uses "Use an existing SEB client configuration".';
 $string['enableseb_autologin'] = 'Sign in automatically when launched from this page';
 $string['enableseb_autologin_help'] = 'When enabled, the "Launch Safe Exam Browser" button on the quiz page signs the student in inside Safe Exam Browser (mode 1). The student authenticates in the normal browser first, including single sign-on, multi-factor authentication, Windows Hello or passkeys, so no login prompt is needed inside SEB.
 
-The button creates a single-use key that is only valid for a short time. Site administrators and other privileged accounts always sign in manually.
+The button creates a key that is only valid for a short time. Site administrators and other privileged accounts always sign in manually.
 
 Available when the quiz configures SEB manually, from a template or with an uploaded configuration, because Moodle then serves the configuration file.';
 $string['error:disabled'] = 'Automatic sign-in for Safe Exam Browser is disabled on this site.';
@@ -110,9 +110,9 @@ $string['portaltokens'] = 'Tokens';
 $string['portaluserdescription'] = 'Service account of the exam portal, created by the SEB auto-login access rule. It cannot sign in interactively.';
 $string['portaluserfirstname'] = 'SEB exam portal';
 $string['portaluserlastname'] = 'Service';
-$string['privacy:metadata:core_userkey'] = 'Single-use keys that sign a student in inside Safe Exam Browser. They expire after a short time and are deleted when used or by a scheduled task.';
+$string['privacy:metadata:core_userkey'] = 'Short-lived keys that sign a student in inside Safe Exam Browser. They expire after a short time and are deleted when used or by a scheduled task.';
 $string['privacy:metadata:examportal'] = 'When an exam portal requests a launch, Moodle returns a launch link or configuration file that identifies the student.';
-$string['privacy:metadata:examportal:key'] = 'The single-use launch key.';
+$string['privacy:metadata:examportal:key'] = 'The short-lived launch key.';
 $string['privacy:metadata:examportal:userid'] = 'The Moodle id of the student.';
 $string['seb_autologin:generateconfig'] = 'Request Safe Exam Browser launches for students (exam portal)';
 $string['settings:allowedroles'] = 'Roles that can be signed in automatically';
@@ -130,13 +130,13 @@ $string['settings:deniedroles_desc'] = 'Users with any of these roles in the qui
 $string['settings:enabled'] = 'Enable';
 $string['settings:enabled_desc'] = 'Switch automatic sign-in off for the whole site. The settings of each quiz are kept.';
 $string['settings:general'] = 'General';
-$string['settings:general_desc'] = 'Students authenticate in their normal browser, where single sign-on, multi-factor authentication, Windows Hello and passkeys work, and are then signed in inside Safe Exam Browser with a single-use key. Administrators and other privileged accounts are never signed in automatically.';
+$string['settings:general_desc'] = 'Students authenticate in their normal browser, where single sign-on, multi-factor authentication, Windows Hello and passkeys work, and are then signed in inside Safe Exam Browser with a short-lived key. Administrators and other privileged accounts are never signed in automatically.';
 $string['settings:launch'] = 'Mode 1: launch from the quiz page';
 $string['settings:launch_desc'] = 'The student is signed in to Moodle and uses the "Launch Safe Exam Browser" button of the quiz.';
 $string['settings:launchenabled'] = 'Enable launches from the quiz page';
 $string['settings:launchenabled_desc'] = 'Allow the "Launch Safe Exam Browser" button to sign students in. Each quiz must allow it too.';
 $string['settings:launchkeylifetime'] = 'Launch key lifetime';
-$string['settings:launchkeylifetime_desc'] = 'How long a key created by the launch button stays valid. The key is created when the button is clicked, so a short time is enough. Between 10 seconds and 15 minutes.';
+$string['settings:launchkeylifetime_desc'] = 'How long a key created by the launch button stays valid. It has to cover the time Safe Exam Browser needs to start on slow computers. Between 10 seconds and 15 minutes.';
 $string['settings:portal'] = 'Mode 2: launch from an exam portal';
 $string['settings:portal_desc'] = 'An external exam portal authenticates the student and requests the launch from Moodle. Use the <a href="{$a}">exam portal setup</a> to create the service account and token.';
 $string['settings:portaldelivery'] = 'What the portal receives';
@@ -151,7 +151,7 @@ $string['settings:portalkeylifetime_desc'] = 'How long a key created for an exam
 $string['settings:portaluserfield'] = 'Match portal users by';
 $string['settings:portaluserfield_desc'] = 'User field compared with the identifier the portal sends, for example the user principal name of Microsoft Entra ID. E-mail addresses are compared without case and must be unique.';
 $string['settings:redeemgrace'] = 'Grace period after first use';
-$string['settings:redeemgrace_desc'] = 'Safe Exam Browser can request a launch link twice. A used key stays valid for this time, then it is removed. Set 0 for strictly single-use keys.';
+$string['settings:redeemgrace_desc'] = 'Safe Exam Browser for Windows requests a launch link up to three times while it starts, each time as a new visitor. A used key stays valid for this time, then it is removed. Below about one minute, students on slow computers may have to sign in manually. 0 makes keys strictly single-use and stops launch links from working on Windows. At most 15 minutes.';
 $string['settings:redirectdelay'] = 'Hand-over delay';
 $string['settings:redirectdelay_desc'] = 'Time the hand-over page waits before Safe Exam Browser loads the quiz configuration, after signing in from a launch link.';
 $string['settings:relaunchcooldown'] = 'Launch button pause';

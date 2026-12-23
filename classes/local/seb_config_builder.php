@@ -51,7 +51,7 @@ final class seb_config_builder {
     public static function build(int $quizid, int $sebmode, string $starturl): ?string {
         if ($sebmode === settings_provider::USE_SEB_CLIENT_CONFIG) {
             // Moodle stores no configuration in this mode: produce a minimal file that only opens the quiz.
-            // Every other setting falls back to the SEB client defaults or to the settings of the client.
+            // SEB applies its built-in defaults for everything else, not the local client settings of the computer.
             $plist = new property_list();
             $plist->add_element_to_root('startURL', new CFString($starturl));
             $plist->add_element_to_root('sendBrowserExamKey', new CFBoolean(true));

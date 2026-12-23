@@ -45,6 +45,15 @@ $PAGE->set_url(new \core\url('/mod/quiz/accessrule/seb_autologin/autologin.php')
 $PAGE->set_context(\core\context\system::instance());
 
 $cm = get_coursemodule_from_id('quiz', $cmid, 0, false, MUST_EXIST);
+
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'HEAD') {
+    // Safe Exam Browser for Windows first checks whether the link exists. Nothing is redeemed by that request:
+    // it only has to succeed, and the type has to be HTML so SEB opens the link in its browser.
+    header('Content-Type: text/html; charset=utf-8');
+    header('Cache-Control: no-store, no-cache, must-revalidate');
+    die();
+}
+
 $context = \core\context\module::instance($cm->id);
 
 $target = $next === launch_urls::NEXT_QUIZ
@@ -53,7 +62,7 @@ $target = $next === launch_urls::NEXT_QUIZ
 
 $relateduserid = null;
 try {
-    // Safe Exam Browser may request the URL twice: the second request already carries the session.
+    // The browser of SEB may request the URL again, for example on reload, and then already carries the session.
     if (isloggedin() && !isguestuser()) {
         if ((int)$USER->id === $userid) {
             redirect($target);

@@ -28,7 +28,7 @@ defined('MOODLE_INTERNAL') || die();
 $functions = [
     'quizaccess_seb_autologin_get_seb_config' => [
         'classname' => \quizaccess_seb_autologin\external\get_seb_config::class,
-        'description' => 'Mint a single-use SEB auto-login key for a student and return the launch link and SEB configuration.',
+        'description' => 'Mint a short-lived SEB auto-login key for a student and return the launch link and SEB configuration.',
         'type' => 'write',
         'ajax' => false,
         'loginrequired' => true,

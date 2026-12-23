@@ -39,13 +39,13 @@ final class settings {
     public const DELIVERY_CONFIG = 'config';
 
     /** Default lifetime of a key minted from the quiz page, in seconds. */
-    public const DEFAULT_LAUNCH_LIFETIME = 60;
+    public const DEFAULT_LAUNCH_LIFETIME = 900;
 
     /** Default lifetime of a key minted for an exam portal, in seconds. */
-    public const DEFAULT_PORTAL_LIFETIME = 60;
+    public const DEFAULT_PORTAL_LIFETIME = 300;
 
     /** Default time a used key can be presented again, in seconds. */
-    public const DEFAULT_REDEEM_GRACE = 10;
+    public const DEFAULT_REDEEM_GRACE = 300;
 
     /** Default delay of the hand-over page, in seconds. */
     public const DEFAULT_REDIRECT_DELAY = 5;
@@ -142,15 +142,16 @@ final class settings {
     /**
      * Seconds during which a key that was just used can be presented again.
      *
-     * Safe Exam Browser may request the launch link twice (a probe and the real request). A short grace
-     * period keeps the second request working; 0 makes keys strictly single-use.
+     * Safe Exam Browser for Windows requests a launch link with a HEAD and a GET request before its browser
+     * opens it, each time without cookies. The key has to survive until the browser has started, which takes
+     * a while on slow computers. 0 makes keys strictly single-use and stops launch links working on Windows.
      *
      * @return int Seconds.
      */
     public static function redeem_grace(): int {
         $value = self::get('redeemgrace');
         $value = ($value === false || $value === '') ? self::DEFAULT_REDEEM_GRACE : (int)$value;
-        return max(0, min(60, $value));
+        return max(0, min(self::MAX_LIFETIME, $value));
     }
 
     /**

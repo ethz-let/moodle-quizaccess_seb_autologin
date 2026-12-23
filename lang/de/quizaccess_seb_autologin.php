@@ -28,13 +28,13 @@ defined('MOODLE_INTERNAL') || die();
 $string['autologinfailed'] = 'Die automatische Anmeldung hat nicht funktioniert';
 $string['autologinfailed_help'] = 'Schliessen Sie den Safe Exam Browser und starten Sie ihn erneut über die Testseite oder das Prüfungsportal. Jeder Start erzeugt einen neuen Anmeldelink, die Seite muss dafür nicht neu geladen werden. Sie können sich auch hier mit Ihrem Moodle-Konto anmelden.';
 $string['enableportal'] = 'Starts aus einem Prüfungsportal erlauben';
-$string['enableportal_help'] = 'Wenn aktiviert, kann ein über den «SEB Autologin Portal Service» verbundenes Prüfungsportal für eingeschriebene Teilnehmende dieses Tests einen Start des Safe Exam Browser anfordern (Modus 2). Das Portal authentifiziert die Person selbst und erhält von Moodle einen einmal verwendbaren Startlink oder eine Konfigurationsdatei.
+$string['enableportal_help'] = 'Wenn aktiviert, kann ein über den «SEB Autologin Portal Service» verbundenes Prüfungsportal für eingeschriebene Teilnehmende dieses Tests einen Start des Safe Exam Browser anfordern (Modus 2). Das Portal authentifiziert die Person selbst und erhält von Moodle einen kurz gültigen Startlink oder eine Konfigurationsdatei.
 
 Mit dem Startlink bleibt die Testkonfiguration unverändert und die Prüfung des Config Key funktioniert weiter. Eine personenbezogene Konfigurationsdatei besteht die SEB-Prüfung nur, wenn der Test «Vorhandene SEB-Client-Konfiguration verwenden» nutzt.';
 $string['enableseb_autologin'] = 'Beim Start von dieser Seite automatisch anmelden';
 $string['enableseb_autologin_help'] = 'Wenn aktiviert, meldet die Schaltfläche «Safe Exam Browser starten» auf der Testseite die Person im Safe Exam Browser automatisch an (Modus 1). Die Anmeldung erfolgt vorher im normalen Browser, inklusive Single Sign-on, Mehrfaktor-Authentifizierung, Windows Hello oder Passkeys, sodass im SEB keine Anmeldung nötig ist.
 
-Die Schaltfläche erzeugt einen einmal verwendbaren, kurz gültigen Schlüssel. Administrator/innen und andere privilegierte Konten melden sich immer selbst an.
+Die Schaltfläche erzeugt einen nur kurz gültigen Schlüssel. Administrator/innen und andere privilegierte Konten melden sich immer selbst an.
 
 Verfügbar, wenn der Test SEB manuell, über eine Vorlage oder mit einer hochgeladenen Konfiguration einrichtet, weil Moodle dann die Konfigurationsdatei ausliefert.';
 $string['error:disabled'] = 'Die automatische Anmeldung für den Safe Exam Browser ist auf dieser Website deaktiviert.';
@@ -110,9 +110,9 @@ $string['portaltokens'] = 'Tokens';
 $string['portaluserdescription'] = 'Dienstkonto des Prüfungsportals, erstellt von der Zugriffsregel SEB-Auto-Login. Es kann sich nicht interaktiv anmelden.';
 $string['portaluserfirstname'] = 'SEB-Prüfungsportal';
 $string['portaluserlastname'] = 'Dienst';
-$string['privacy:metadata:core_userkey'] = 'Einmal verwendbare Schlüssel, die eine Person im Safe Exam Browser anmelden. Sie laufen nach kurzer Zeit ab und werden bei Verwendung oder durch eine geplante Aufgabe gelöscht.';
+$string['privacy:metadata:core_userkey'] = 'Kurz gültige Schlüssel, die eine Person im Safe Exam Browser anmelden. Sie laufen nach kurzer Zeit ab und werden bei Verwendung oder durch eine geplante Aufgabe gelöscht.';
 $string['privacy:metadata:examportal'] = 'Fordert ein Prüfungsportal einen Start an, gibt Moodle einen Startlink oder eine Konfigurationsdatei zurück, die die Person identifiziert.';
-$string['privacy:metadata:examportal:key'] = 'Der einmal verwendbare Startschlüssel.';
+$string['privacy:metadata:examportal:key'] = 'Der kurz gültige Startschlüssel.';
 $string['privacy:metadata:examportal:userid'] = 'Die Moodle-ID der Person.';
 $string['seb_autologin:generateconfig'] = 'Starts des Safe Exam Browser für Teilnehmende anfordern (Prüfungsportal)';
 $string['settings:allowedroles'] = 'Rollen mit automatischer Anmeldung';
@@ -130,13 +130,13 @@ $string['settings:deniedroles_desc'] = 'Personen mit einer dieser Rollen im Test
 $string['settings:enabled'] = 'Aktivieren';
 $string['settings:enabled_desc'] = 'Schaltet die automatische Anmeldung für die ganze Website aus. Die Einstellungen der Tests bleiben erhalten.';
 $string['settings:general'] = 'Allgemein';
-$string['settings:general_desc'] = 'Teilnehmende melden sich in ihrem normalen Browser an, wo Single Sign-on, Mehrfaktor-Authentifizierung, Windows Hello und Passkeys funktionieren, und werden danach mit einem einmal verwendbaren Schlüssel im Safe Exam Browser angemeldet. Administrator/innen und andere privilegierte Konten werden nie automatisch angemeldet.';
+$string['settings:general_desc'] = 'Teilnehmende melden sich in ihrem normalen Browser an, wo Single Sign-on, Mehrfaktor-Authentifizierung, Windows Hello und Passkeys funktionieren, und werden danach mit einem kurz gültigen Schlüssel im Safe Exam Browser angemeldet. Administrator/innen und andere privilegierte Konten werden nie automatisch angemeldet.';
 $string['settings:launch'] = 'Modus 1: Start von der Testseite';
 $string['settings:launch_desc'] = 'Die Person ist in Moodle angemeldet und verwendet die Schaltfläche «Safe Exam Browser starten» des Tests.';
 $string['settings:launchenabled'] = 'Starts von der Testseite aktivieren';
 $string['settings:launchenabled_desc'] = 'Erlaubt der Schaltfläche «Safe Exam Browser starten», Teilnehmende anzumelden. Jeder Test muss es ebenfalls erlauben.';
 $string['settings:launchkeylifetime'] = 'Gültigkeit des Startschlüssels';
-$string['settings:launchkeylifetime_desc'] = 'Wie lange ein von der Startschaltfläche erzeugter Schlüssel gültig bleibt. Der Schlüssel entsteht beim Klick, daher genügt eine kurze Zeit. Zwischen 10 Sekunden und 15 Minuten.';
+$string['settings:launchkeylifetime_desc'] = 'Wie lange ein von der Startschaltfläche erzeugter Schlüssel gültig bleibt. Die Zeit muss reichen, bis der Safe Exam Browser auch auf langsamen Computern gestartet ist. Zwischen 10 Sekunden und 15 Minuten.';
 $string['settings:portal'] = 'Modus 2: Start aus einem Prüfungsportal';
 $string['settings:portal_desc'] = 'Ein externes Prüfungsportal authentifiziert die Person und fordert den Start bei Moodle an. Verwenden Sie die <a href="{$a}">Einrichtung des Prüfungsportals</a>, um Dienstkonto und Token zu erstellen.';
 $string['settings:portaldelivery'] = 'Was das Portal erhält';
@@ -151,7 +151,7 @@ $string['settings:portalkeylifetime_desc'] = 'Wie lange ein für ein Prüfungspo
 $string['settings:portaluserfield'] = 'Portalkonten zuordnen über';
 $string['settings:portaluserfield_desc'] = 'Nutzerfeld, mit dem die vom Portal gesendete Kennung verglichen wird, zum Beispiel der User Principal Name aus Microsoft Entra ID. E-Mail-Adressen werden ohne Gross-/Kleinschreibung verglichen und müssen eindeutig sein.';
 $string['settings:redeemgrace'] = 'Nachfrist nach erster Verwendung';
-$string['settings:redeemgrace_desc'] = 'Der Safe Exam Browser kann einen Startlink zweimal abrufen. Ein verwendeter Schlüssel bleibt so lange gültig und wird danach entfernt. 0 macht Schlüssel strikt einmal verwendbar.';
+$string['settings:redeemgrace_desc'] = 'Der Safe Exam Browser für Windows ruft einen Startlink beim Starten bis zu dreimal ab, jedes Mal als neue Besucherin oder neuer Besucher. Ein verwendeter Schlüssel bleibt so lange gültig und wird danach entfernt. Unter etwa einer Minute müssen sich Personen an langsamen Computern eventuell manuell anmelden. 0 macht Schlüssel strikt einmal verwendbar, Startlinks funktionieren dann unter Windows nicht. Höchstens 15 Minuten.';
 $string['settings:redirectdelay'] = 'Verzögerung der Übergabeseite';
 $string['settings:redirectdelay_desc'] = 'Wartezeit der Übergabeseite, bevor der Safe Exam Browser nach der Anmeldung über einen Startlink die Testkonfiguration lädt.';
 $string['settings:relaunchcooldown'] = 'Pause der Startschaltfläche';

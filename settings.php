@@ -50,15 +50,15 @@ if ($hassiteconfig) {
         config::DEFAULT_REDEEM_GRACE,
         1
     );
-    $setting->set_max_duration(60);
+    $setting->set_max_duration(config::MAX_LIFETIME);
     $settings->add($setting);
 
-    // Defaults: only students; teachers and managers sign in themselves.
+    // Defaults: everyone who can attempt the quiz, except teachers and managers, who sign in themselves.
     $settings->add(new admin_setting_pickroles(
         "{$component}/allowedroles",
         get_string('settings:allowedroles', $component),
         get_string('settings:allowedroles_desc', $component),
-        ['student']
+        []
     ));
 
     $settings->add(new admin_setting_pickroles(

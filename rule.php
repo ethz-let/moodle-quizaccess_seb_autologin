@@ -111,11 +111,16 @@ class quizaccess_seb_autologin extends access_rule_base {
         }
 
         $record = $DB->get_record('quizaccess_seb_autologin', ['sebautologinquizid' => $quiz->id]);
-        // Frozen fields are not submitted: keep the stored values.
-        $source = (settings::launch_enabled() || !$record) ? $quiz : $record;
-        $launch = !empty($source->sebautologinenabled);
-        $source = (settings::portal_enabled() || !$record) ? $quiz : $record;
-        $portal = !empty($source->sebautologinportal);
+        // Fields that are frozen, disabled or not part of the request keep the stored value; new quizzes get the
+        // site default. This never switches anything on by itself: a launch also needs a matching SEB mode.
+        $launch = $record ? !empty($record->sebautologinenabled) : settings::default_launch();
+        if (settings::launch_enabled() && isset($quiz->sebautologinenabled)) {
+            $launch = !empty($quiz->sebautologinenabled);
+        }
+        $portal = $record ? !empty($record->sebautologinportal) : settings::default_portal();
+        if (settings::portal_enabled() && isset($quiz->sebautologinportal)) {
+            $portal = !empty($quiz->sebautologinportal);
+        }
 
         $data = (object)[
             'sebautologinquizid' => $quiz->id,
@@ -190,7 +195,10 @@ class quizaccess_seb_autologin extends access_rule_base {
         global $USER;
 
         // Also called by web services (mod_quiz_get_quiz_access_information) where there is no page to change.
-        if ((defined('WS_SERVER') && WS_SERVER) || (defined('AJAX_SCRIPT') && AJAX_SCRIPT) || CLI_SCRIPT) {
+        if ((defined('WS_SERVER') && WS_SERVER) || (defined('AJAX_SCRIPT') && AJAX_SCRIPT)) {
+            return false;
+        }
+        if (CLI_SCRIPT && !PHPUNIT_TEST) {
             return false;
         }
 
