@@ -1,17 +1,12 @@
-<!--
-SEB auto-login (quizaccess_seb_autologin), student guide.
-Copyright 2024 ETH Zurich. Author: Nexterday (https://github.com/Nexterday). GNU GPL v3 or later.
--->
-
 # Starting an exam in Safe Exam Browser
 
-This page shows what students see in both launch modes and what to do when something goes wrong. The diagrams render on GitHub and in any Markdown viewer with Mermaid support.
+This page shows what students see in both launch modes and what to do if a launch fails. The diagrams render on GitHub and in any Markdown viewer with Mermaid support.
 
-## From the quiz page in Moodle (mode 1)
+## From the quiz page in Moodle
 
 ```mermaid
 flowchart TD
-    A(["Open the quiz in your normal browser"]) --> B{"Signed in to Moodle?"}
+    A(["Open the quiz in the usual browser"]) --> B{"Signed in to Moodle?"}
     B -- "No" --> C["Sign in with your usual method: Entra ID, Windows Hello, passkey, app"]
     C --> D
     B -- "Yes" --> D["Click 'Launch Safe Exam Browser'"]
@@ -31,11 +26,11 @@ flowchart TD
     O --> I
 ```
 
-## From the exam portal (mode 2)
+## From an exam portal
 
 ```mermaid
 flowchart TD
-    A(["Open the exam portal in your normal browser"]) --> B["Sign in to the portal"]
+    A(["Open the exam portal in the usual browser"]) --> B["Sign in to the portal"]
     B --> C["Choose your exam and click its start button"]
     C --> D{"Did SEB open?"}
     D -- "Yes" --> E["SEB signs you in to Moodle automatically"]
@@ -48,9 +43,9 @@ flowchart TD
     J --> D
 ```
 
-## Good to know
+## Notes
 
-- Every click on the launch button creates a new, single-use sign-in link that is valid for about a minute. Clicking again is always safe and earlier links that SEB has not used yet keep working.
+- Every click on the launch button creates a new sign-in link that is valid for up to 15 minutes, and for five minutes after its first use. Students can click again at any time; earlier links that SEB has not used yet keep working.
 - The button is locked for a few seconds after a click so that SEB is not started twice. It then turns into "Launch Safe Exam Browser again".
 - If the quiz page was open for a long time, the first click may only reload it. Click the button once more.
 - Your exam attempt is not affected by a failed launch. Answers you have already saved stay saved.

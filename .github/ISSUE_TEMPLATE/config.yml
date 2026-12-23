@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security problem
+    url: https://github.com/ethz-let/moodle-quizaccess_seb_autologin/security/advisories/new
+    about: Report security problems privately, not in a public issue.
+  - name: Support
+    url: https://github.com/ethz-let/moodle-quizaccess_seb_autologin/blob/main/SUPPORT.md
+    about: Where to ask questions about the plugin.

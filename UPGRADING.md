@@ -2,6 +2,13 @@
 
 Copyright 2024 ETH Zurich. Author: Nexterday (https://github.com/Nexterday). GNU GPL v3 or later.
 
+## 2.2.0 (2026122300)
+
+- Replace the plugin directory instead of copying over it. `sebclientautologin.php`, `classes/external/user.php` and `lib.php` no longer exist and must not stay behind.
+- The key times are longer again: 15 minutes for the launch button, 5 minutes for exam portals and 5 minutes after the first use. Stored values are changed only where they still were the 2.1.0 defaults.
+- "Roles that can be signed in automatically" is empty on new installations, so custom student roles work without configuration. Sites that already ran 2.0 or 2.1 keep their selection.
+- Exam portals that deliver the `.seb` file must accept several requests for it, including `HEAD`. See `docs/portal-examples.md`.
+
 ## 2.1.0 (2026121400)
 
 ### Added

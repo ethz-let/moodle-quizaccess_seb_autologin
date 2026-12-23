@@ -1,18 +1,13 @@
-<!--
-SEB auto-login (quizaccess_seb_autologin), exam portal integration guide.
-Copyright 2024 ETH Zurich. Author: Nexterday (https://github.com/Nexterday). GNU GPL v3 or later.
--->
+# Exam portal integration
 
-# Exam portal integration (mode 2)
-
-This guide is for the developers and administrators who connect an exam portal to Moodle. It covers the setup on both sides and the runtime flow. Working examples for Node.js, PHP and Python with Microsoft Entra ID are in the `portal-examples` folder delivered with the plugin (outside the Moodle web root on purpose).
+This guide is for the developers and administrators who connect an exam portal to Moodle. It covers the setup on both sides and the runtime flow. Working examples for Node.js, PHP and Python with Microsoft Entra ID are in [portal-examples.md](portal-examples.md).
 
 ## Overview
 
 ```mermaid
 flowchart LR
     subgraph SD ["Student device"]
-        BR["Normal browser"]
+        BR["Usual browser"]
         SEB["Safe Exam Browser"]
     end
     subgraph Portal
@@ -58,7 +53,7 @@ flowchart TD
         P2 --> P3["Pick the identity claim that matches 'Match portal users by', e.g. UPN or e-mail"]
         P3 --> P4["Choose the delivery per exam: launch link, or .seb file for client configuration quizzes"]
         P4 --> P5["Build the start endpoint, see runtime flow"]
-        P5 --> P6["Test with portal-examples/test-launch.sh"]
+        P5 --> P6["Test with the smoke test in portal-examples.md"]
     end
     M5 -. "token, over a secure channel" .-> P1
     M9 -. "cmid list" .-> P2
@@ -107,8 +102,8 @@ sequenceDiagram
         SEB->>A: Quiz opens, signed in
     else Configuration file (client configuration quizzes)
         M-->>P: sebxml with startURL = autologin.php?...&next=quiz
-        P-->>B: 302 to /seb-config/{one-time id}
-        B->>P: GET /seb-config/{one-time id}
+        P-->>B: 302 to /seb-config/{download id}
+        B->>P: GET /seb-config/{download id}
         P-->>B: sebxml, Content-Type: application/seb
         B->>SEB: Open .seb file
         SEB->>A: GET startURL
@@ -119,13 +114,13 @@ sequenceDiagram
 
 ## Rules for the portal
 
-- **Call the web service on every click.** Each call returns a new single-use key valid for about a minute (setting "Portal key lifetime"). Never cache or reuse `launchurl` or `sebxml`, never put them in the exam list page, and never email them.
-- **Make the start button a plain link to your launch endpoint** (`/exam/{cmid}/launch`), not to the `sebs://` link. A student whose SEB crashed simply clicks again and gets a new key, without reloading the portal page.
+- **Call the web service on every click.** Each call returns a new key valid for five minutes by default (setting "Portal key lifetime"). Never cache or reuse `launchurl` or `sebxml`. Do not place them in the list of exams and do not send them by email.
+- **Make the start button a plain link to your launch endpoint** (`/exam/{cmid}/launch`), not to the `sebs://` link. A student whose SEB crashed clicks again and receives a new key, without reloading the portal page.
 - **Optional: lock the button for a few seconds after a click** to prevent double starts, then re-enable it with a label such as "Start again". Earlier unused keys stay valid (up to five pending keys per student), so a double click does not break the first launch.
 - **Send `ipaddress`** with the student's address as your server sees it, so the key only works from that device. Leave it empty when students reach Moodle through a different NAT or proxy than the portal.
 - **Authenticate students yourself** before calling the service. The token can start exams for any eligible student of quizzes with portal launch enabled. Keep it server-side, restrict it to the portal server IP addresses, and regenerate it on the setup page if it leaks.
-- **Handle errors** by showing the student a short message based on `errorcode` (see the README table) and logging the rest. Use a request timeout (10 seconds is plenty).
-- **Serve the `.seb` file only once**: keep `sebxml` in memory or a short-lived store under a random one-time id, delete it on first download, and send it with `Content-Type: application/seb` and `Cache-Control: no-store`.
+- **Handle errors** by showing the student a short message based on `errorcode` (see [Web service reference](#web-service-reference)) and logging the rest. Use a request timeout of about 10 seconds.
+- **Let SEB fetch the `.seb` file more than once**: SEB for Windows sends a `HEAD` and then `GET` requests, each without cookies. Put the file behind a random download id that expires after about a minute, not after the first request, answer `HEAD` with status 200, and send `Content-Type: application/seb` and `Cache-Control: no-store`.
 
 ## Example start button
 
@@ -161,3 +156,69 @@ document.querySelectorAll('[data-exam-start]').forEach((link) => {
 | `error:usernotfound` | Claim does not match "Match portal users by" | Send the right claim or change the setting. |
 | SEB shows "Automatic sign-in did not work" | Key used, expired, or from another IP | Click start in the portal again; check the IP binding settings. |
 | SEB asks for a quit or settings password, or reports a wrong Config Key | Per-student `.seb` file used on a manual or template quiz | Use the launch link for those quizzes. |
+
+## Web service reference
+
+Function `quizaccess_seb_autologin_get_seb_config`. Mints a short-lived key for a student and returns the launch data. Service: "SEB Autologin Portal Service" (`quizaccess_seb_autologin_portal`), restricted to authorised users, REST, POST.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `cmid` | int | Yes | Course module id of the quiz. |
+| `username` | string | Yes | Student identifier, matched against the field set in "Match portal users by". |
+| `ipaddress` | string | No (default empty) | IPv4 or IPv6 address of the student browser as the portal sees it. Binds the key to it. |
+
+Example request:
+
+```sh
+curl -X POST https://moodle.example.edu/webservice/rest/server.php \
+  --data-urlencode wstoken=$MOODLE_WS_TOKEN \
+  --data-urlencode wsfunction=quizaccess_seb_autologin_get_seb_config \
+  --data-urlencode moodlewsrestformat=json \
+  --data-urlencode cmid=123 \
+  --data-urlencode username=lena.mueller \
+  --data-urlencode ipaddress=203.0.113.24
+```
+
+Example response:
+
+```json
+{
+  "sebxml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!DOCTYPE plist ...><plist version=\"1.0\"><dict>...<key>startURL</key><string>https://moodle.example.edu/mod/quiz/accessrule/seb_autologin/autologin.php?id=123&amp;userid=42&amp;key=...&amp;next=quiz</string>...</dict></plist>",
+  "launchurl": "sebs://moodle.example.edu/mod/quiz/accessrule/seb_autologin/autologin.php?id=123&userid=42&key=...&next=config",
+  "expiresat": 1797178860,
+  "warnings": [
+    {"item": "sebxml", "itemid": 123, "warningcode": "configkeychanged", "message": "..."}
+  ]
+}
+```
+
+`launchurl` is empty for quizzes in client configuration mode. `sebxml` is empty when the quiz configuration cannot be read (encrypted uploads). The `warnings` explain why.
+
+Errors are returned as Moodle exceptions (`{"exception": ..., "errorcode": ..., "message": ...}`):
+
+| Error code | Meaning |
+|---|---|
+| `error:portaldisabled` | Exam portal launches are off for the site. |
+| `error:portalnotenabled` | Not enabled for this quiz, or the quiz does not require SEB. |
+| `error:usernotfound` | No single account matches the identifier. |
+| `error:usernotactive` | Account suspended, locked, unconfirmed, or its authentication is disabled. |
+| `error:privileged` | Administrator or other privileged account. |
+| `error:noquizaccess` | No access to the course, cannot attempt the quiz, or the quiz is hidden from the student. |
+| `error:rolenotallowed` | Excluded by the allowed or denied roles. |
+| `error:httpsrequired` | The site does not run on https. |
+| `error:nodelivery` | Only launch links are allowed and the quiz uses client configuration. |
+| `invalidparameter` | Missing parameter or invalid `ipaddress`. |
+| `nopermissions`, `invalidtoken`, ... | Standard web service errors. |
+
+## Choosing the delivery
+
+SEB computes the Config Key over the whole configuration file, including `startURL`. A per-student file therefore has a per-student Config Key (and Browser Exam Key) that the quiz cannot know.
+
+| Quiz setting "Require the use of Safe Exam Browser" | Launch link (`launchurl`) | Configuration file (`sebxml`) |
+|---|---|---|
+| Yes, configure manually | Works, Config Key checked | Config Key check fails |
+| Yes, use an existing template | Works, Config Key checked | Config Key check fails |
+| Yes, upload my own config | Works, Config Key checked | Fails; encrypted uploads cannot be rewritten at all |
+| Yes, use SEB client configuration | Not available | Works when no Browser Exam Keys are listed; SEB defaults apply |
+
+Use the launch link wherever possible. Use the configuration file only for quizzes in client configuration mode, protect it with a settings password in the SEB Config Tool, and add network restrictions or a quiz password for defence in depth. The setting "What the portal receives" limits the response to one delivery.
