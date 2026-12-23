@@ -15,56 +15,55 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Restore code for the quizaccess_seb_autologin plugin.
+ * Restore of the per-quiz settings of quizaccess_seb_autologin.
  *
- * @package   quizaccess_seb_autologin
- * @author    ETH Zurich (moodle@id.ethz.ch)
- * @copyright 2024 ETH Zurich
- * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @package    quizaccess_seb_autologin
+ * @copyright  2024 ETH Zurich (moodle@id.ethz.ch)
+ * @author     Nexterday {@link https://github.com/Nexterday}
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-defined('MOODLE_INTERNAL') || die;
+defined('MOODLE_INTERNAL') || die();
 
 require_once($CFG->dirroot . '/mod/quiz/backup/moodle2/restore_mod_quiz_access_subplugin.class.php');
 
-
 /**
- * Provides the information to restore the seb_autologin quiz access plugin.
- *
- * If this plugin is required, a single
- * <quizaccess_seb_autologin><required>1</required></quizaccess_seb_autologin> tag
- * will be in the XML, and this needs to be written to the DB. Otherwise, nothing
- * needs to be written to the DB.
- *
- * @copyright 2024 ETH Zurich (moodle@id.ethz.ch)
- * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * Restores the per-quiz settings of the rule.
  */
 class restore_quizaccess_seb_autologin_subplugin extends restore_mod_quiz_access_subplugin {
-
     /**
-     * Use this method to describe the XML structure required to store your
-     * sub-plugin's settings for a particular quiz, and how that data is stored
-     * in the database.
+     * Describe the XML paths to process.
+     *
+     * @return restore_path_element[]
      */
     protected function define_quiz_subplugin_structure() {
-
-        $paths = [];
-
-        $elename = $this->get_namefor('');
-        $elepath = $this->get_pathfor('/quizaccess_seb_autologin');
-        $paths[] = new restore_path_element($elename, $elepath);
-
-        return $paths;
+        return [
+            new restore_path_element($this->get_namefor(''), $this->get_pathfor('/quizaccess_seb_autologin')),
+        ];
     }
 
     /**
-     * Processes the quizaccess_seb_autologin element, if it is in the file.
-     * @param array $data the data read from the XML file.
+     * Process the settings of one quiz.
+     *
+     * @param array $data Data read from the XML file.
      */
     public function process_quizaccess_seb_autologin($data) {
         global $DB;
+
         $data = (object)$data;
-        $data->sebautologinquizid = $this->get_new_parentid('quiz');
-        $DB->insert_record('quizaccess_seb_autologin', $data);
+        $quizid = $this->get_new_parentid('quiz');
+        $record = (object)[
+            'sebautologinquizid' => $quizid,
+            'sebautologinenabled' => empty($data->sebautologinenabled) ? 0 : 1,
+            // Backups made with the 1.x releases do not contain the portal setting.
+            'sebautologinportal' => empty($data->sebautologinportal) ? 0 : 1,
+        ];
+
+        if ($existing = $DB->get_record('quizaccess_seb_autologin', ['sebautologinquizid' => $quizid])) {
+            $record->id = $existing->id;
+            $DB->update_record('quizaccess_seb_autologin', $record);
+        } else {
+            $DB->insert_record('quizaccess_seb_autologin', $record);
+        }
     }
 }

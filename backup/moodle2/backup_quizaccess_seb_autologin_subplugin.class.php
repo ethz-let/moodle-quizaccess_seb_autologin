@@ -15,12 +15,12 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Backup code for the quizaccess_seb_autologin plugin.
+ * Backup of the per-quiz settings of quizaccess_seb_autologin.
  *
- * @package   quizaccess_seb_autologin
- * @author    ETH Zurich (moodle@id.ethz.ch)
- * @copyright 2024 ETH Zurich
- * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @package    quizaccess_seb_autologin
+ * @copyright  2024 ETH Zurich (moodle@id.ethz.ch)
+ * @author     Nexterday {@link https://github.com/Nexterday}
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 defined('MOODLE_INTERNAL') || die();
@@ -28,40 +28,27 @@ defined('MOODLE_INTERNAL') || die();
 require_once($CFG->dirroot . '/mod/quiz/backup/moodle2/backup_mod_quiz_access_subplugin.class.php');
 
 /**
- * Provides the information to backup the seb_autologin quiz access plugin.
- *
- * If this plugin is requires, a single
- * <quizaccess_seb_autologin><required>1</required></quizaccess_seb_autologin> tag
- * will be added to the XML in the appropriate place. Otherwise nothing will be
- * added. This matches the DB structure.
- *
- * @copyright 2022 ETH Zurich
- * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * Backs up the per-quiz settings of the rule.
  */
 class backup_quizaccess_seb_autologin_subplugin extends backup_mod_quiz_access_subplugin {
-
     /**
-     * Use this method to describe the XML structure required to store your
-     * sub-plugin's settings for a particular quiz, and how that data is stored
-     * in the database.
+     * Describe the XML structure of the settings.
+     *
+     * @return backup_subplugin_element
      */
     protected function define_quiz_subplugin_structure() {
-
-        // Create XML elements.
         $subplugin = $this->get_subplugin_element();
+        $wrapper = new backup_nested_element($this->get_recommended_name());
+        $settings = new backup_nested_element(
+            'quizaccess_seb_autologin',
+            null,
+            ['sebautologinenabled', 'sebautologinportal']
+        );
 
-        $subpluginwrapper = new backup_nested_element($this->get_recommended_name());
-        $subplugintablesettings = new backup_nested_element('quizaccess_seb_autologin',
-                null, ['sebautologinenabled']);
-        $subplugintablesettings = new backup_nested_element('quizaccess_seb_autologin',
-        null, ['sebautologinenabled']);
-        // Connect XML elements into the tree.
-        $subplugin->add_child($subpluginwrapper);
-        $subpluginwrapper->add_child($subplugintablesettings);
+        $subplugin->add_child($wrapper);
+        $wrapper->add_child($settings);
 
-        // Set source to populate the data.
-        $subplugintablesettings->set_source_table('quizaccess_seb_autologin',
-                ['sebautologinquizid' => backup::VAR_ACTIVITYID]);
+        $settings->set_source_table('quizaccess_seb_autologin', ['sebautologinquizid' => backup::VAR_ACTIVITYID]);
 
         return $subplugin;
     }

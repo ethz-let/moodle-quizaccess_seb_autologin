@@ -15,20 +15,22 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Version information for the quizaccess_seb_autologin plugin.
+ * Version information for quizaccess_seb_autologin.
  *
- * @package   quizaccess_seb_autologin
- * @author    ETH Zurich (moodle@id.ethz.ch)
- * @copyright 2024 ETH Zurich
- * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @package    quizaccess_seb_autologin
+ * @copyright  2024 ETH Zurich (moodle@id.ethz.ch)
+ * @author     Nexterday {@link https://github.com/Nexterday}
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 defined('MOODLE_INTERNAL') || die();
 
-$plugin->version   = 2026120600;
-$plugin->requires  = 2023042400.00; // Requires Moodle 4.2.
-$plugin->supported = [402, 503];
-$plugin->cron      = 0;
 $plugin->component = 'quizaccess_seb_autologin';
+$plugin->version   = 2026122300;
+$plugin->requires  = 2024100700; // Moodle 4.5.
+$plugin->supported = [405, 503];
 $plugin->maturity  = MATURITY_BETA;
-$plugin->release   = 'Designed for SEB Deeper Integration in moodle 4.2+';
+$plugin->release   = '2.2.0';
+$plugin->dependencies = [
+    'quizaccess_seb' => ANY_VERSION,
+];

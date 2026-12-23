@@ -15,33 +15,35 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Middle man page to trick seb client in order to pass the blackhole.
+ * Hand-over page between the SEB sign-in and the download of the quiz configuration.
  *
  * @package    quizaccess_seb_autologin
- * @copyright  2025 ETH Zurich (moodle@id.ethz.ch)
+ * @copyright  2024 ETH Zurich (moodle@id.ethz.ch)
+ * @author     Nexterday {@link https://github.com/Nexterday}
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
- // @codingStandardsIgnoreLine
-require_once('../../../../config.php');
 
-$urltogo = optional_param('cnfg', $CFG->wwwroot, PARAM_LOCALURL);
-$urltogo = $urltogo ?: $CFG->wwwroot;
+use quizaccess_seb_autologin\local\launch_urls;
+use quizaccess_seb_autologin\local\settings;
 
-require_login();
+require(__DIR__ . '/../../../../config.php');
 
-if (strpos($urltogo, $CFG->wwwroot) === false) {
-    $urltogo = $CFG->wwwroot;
-}
-if (isguestuser()) {
-    die(get_string('noguest', 'error'));
-}
+$cmid = required_param('cmid', PARAM_INT);
 
-$context = context_system::instance();
-$PAGE->set_context($context);
-$PAGE->set_pagelayout('redirect');  // No header and footer needed.
-$PAGE->set_title(get_string('pageshouldredirect', 'moodle'));
+$cm = get_coursemodule_from_id('quiz', $cmid, 0, false, MUST_EXIST);
+require_login($cm->course, false, $cm);
 
-$CFG->docroot = false;
-$message = get_string('pageshouldredirect');
-$delay = 5;
-echo $OUTPUT->redirect_message($urltogo, $message, $delay, false);
+$PAGE->set_url(new \core\url('/mod/quiz/accessrule/seb_autologin/middleman.php', ['cmid' => $cm->id]));
+$PAGE->set_pagelayout('redirect');
+$PAGE->set_title(get_string('pageshouldredirect'));
+
+// SEB keeps the new session cookie only when it receives a page, not a plain HTTP redirect, before it
+// loads the configuration. This page gives it that page and then continues to the quiz configuration.
+$configurl = \quizaccess_seb\link_generator::get_link((string)$cm->id, false, launch_urls::is_secure());
+
+echo $OUTPUT->redirect_message(
+    new \core\url($configurl),
+    get_string('handover', 'quizaccess_seb_autologin'),
+    settings::redirect_delay(),
+    false
+);

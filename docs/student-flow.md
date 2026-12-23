@@ -1,0 +1,51 @@
+# Starting an exam in Safe Exam Browser
+
+This page shows what students see in both launch modes and what to do if a launch fails. The diagrams render on GitHub and in any Markdown viewer with Mermaid support.
+
+## From the quiz page in Moodle
+
+```mermaid
+flowchart TD
+    A(["Open the quiz in the usual browser"]) --> B{"Signed in to Moodle?"}
+    B -- "No" --> C["Sign in with your usual method: Entra ID, Windows Hello, passkey, app"]
+    C --> D
+    B -- "Yes" --> D["Click 'Launch Safe Exam Browser'"]
+    D --> E["The button shows 'Starting Safe Exam Browser...' and is locked for a few seconds"]
+    E --> F{"Did SEB open?"}
+    F -- "Yes" --> G["SEB signs you in automatically"]
+    G --> H["SEB loads the exam settings"]
+    H --> I(["Quiz opens, ready to start"])
+    F -- "No, or SEB closed or crashed" --> J["Wait until the button shows 'Launch Safe Exam Browser again'"]
+    J --> K["Click it. A new sign-in link is made for every click, no page reload needed"]
+    K --> F
+    G -. "Link used or expired" .-> L["SEB shows 'Automatic sign-in did not work'"]
+    L --> M{"What now?"}
+    M -- "Recommended" --> N["Close SEB, click the button again on the quiz page"]
+    N --> F
+    M -- "Alternative" --> O["Click 'Sign in manually' and sign in inside SEB"]
+    O --> I
+```
+
+## From an exam portal
+
+```mermaid
+flowchart TD
+    A(["Open the exam portal in the usual browser"]) --> B["Sign in to the portal"]
+    B --> C["Choose your exam and click its start button"]
+    C --> D{"Did SEB open?"}
+    D -- "Yes" --> E["SEB signs you in to Moodle automatically"]
+    E --> F(["Quiz opens, ready to start"])
+    D -- "No, or SEB closed or crashed" --> G["Go back to the portal and click the start button again"]
+    G --> D
+    C -. "Portal shows an error" .-> H["Read the message. Usually you are not enrolled, or the exam is not open yet. Contact the exam team."]
+    E -. "Link used or expired" .-> I["SEB shows 'Automatic sign-in did not work'"]
+    I --> J["Close SEB and click the start button in the portal again, or click 'Sign in manually'"]
+    J --> D
+```
+
+## Notes
+
+- Every click on the launch button creates a new sign-in link that is valid for up to 15 minutes, and for five minutes after its first use. Students can click again at any time; earlier links that SEB has not used yet keep working.
+- The button is locked for a few seconds after a click so that SEB is not started twice. It then turns into "Launch Safe Exam Browser again".
+- If the quiz page was open for a long time, the first click may only reload it. Click the button once more.
+- Your exam attempt is not affected by a failed launch. Answers you have already saved stay saved.

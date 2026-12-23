@@ -15,21 +15,24 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Implementaton of the quizaccess_seb_autologin plugin.
+ * Scheduled tasks of quizaccess_seb_autologin.
  *
- * @package   quizaccess_seb_autologin
- * @author    ETH Zurich (moodle@id.ethz.ch)
- * @copyright 2024 ETH Zurich
- * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @package    quizaccess_seb_autologin
+ * @copyright  2024 ETH Zurich (moodle@id.ethz.ch)
+ * @author     Nexterday {@link https://github.com/Nexterday}
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-// Require_login is not needed here.
-// phpcs:disable moodle.Files.RequireLogin.Missing
+defined('MOODLE_INTERNAL') || die();
 
-require_once(__DIR__ . '/../../../../../../config.php');
-
-@header("X-LMS-USER-ID: $USER->id");
-@header("X-LMS-USER-USERNAME: $USER->username");
-@header("X-LMS-USER-EMAIL: $USER->email");
-@header("X-LMS-USER-IDNUMBER: $USER->idnumber");
-echo $USER->id;
+$tasks = [
+    [
+        'classname' => \quizaccess_seb_autologin\task\purge_expired_keys::class,
+        'blocking' => 0,
+        'minute' => '*/30',
+        'hour' => '*',
+        'day' => '*',
+        'month' => '*',
+        'dayofweek' => '*',
+    ],
+];

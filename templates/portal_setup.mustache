@@ -1,0 +1,142 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template quizaccess_seb_autologin/portal_setup
+
+    Status of the exam portal service account.
+
+    Copyright 2024 ETH Zurich, author Nexterday (https://github.com/Nexterday).
+
+    Context variables required for this template:
+    * complete - Whether everything is in place.
+    * newtoken - A token created by this request, shown once, or null.
+    * checks - List of {name, ok, label}.
+    * username, userurl - The service account, or null.
+    * serviceurl - Authorised users page of the service, or null.
+    * tokens - List of {ending, iprestriction, created, lastaccess}.
+    * endpoint, function - REST endpoint and function name.
+
+    Example context (json):
+    {
+        "complete": true,
+        "newtoken": "0123456789abcdef0123456789abcdef",
+        "checks": [
+            {"name": "Web services enabled", "ok": true, "label": "Yes"},
+            {"name": "Token", "ok": false, "label": "No"}
+        ],
+        "username": "seb_portal_api",
+        "userurl": "https://moodle.example.edu/user/profile.php?id=42",
+        "serviceurl": "https://moodle.example.edu/admin/webservice/service_users.php?id=5",
+        "tokens": [
+            {"ending": "…abcdef", "iprestriction": "10.20.0.0/16", "created": "Sunday, 13 December 2026, 6:00 PM",
+             "lastaccess": "Never"}
+        ],
+        "endpoint": "https://moodle.example.edu/webservice/rest/server.php",
+        "function": "quizaccess_seb_autologin_get_seb_config"
+    }
+}}
+<div class="quizaccess_seb_autologin-portalsetup">
+    <p>{{#str}} portalsetupintro, quizaccess_seb_autologin {{/str}}</p>
+
+    {{#newtoken}}
+    <div class="alert alert-warning" role="alert">
+        <p class="mb-2">{{#str}} portaltokennew, quizaccess_seb_autologin {{/str}}</p>
+        <div class="input-group">
+            <input type="text" class="form-control" id="quizaccess_seb_autologin-newtoken" value="{{newtoken}}" readonly
+                aria-label="{{#str}} portaltoken, quizaccess_seb_autologin {{/str}}">
+            <button type="button" class="btn btn-secondary" data-action="copytoclipboard"
+                data-clipboard-target="#quizaccess_seb_autologin-newtoken"
+                data-clipboard-success-message="{{#str}} tokencopied, quizaccess_seb_autologin {{/str}}">
+                {{#str}} copytoclipboard, core {{/str}}
+            </button>
+        </div>
+    </div>
+    {{/newtoken}}
+
+    <table class="table generaltable">
+        <caption>{{#str}} portalstatus, quizaccess_seb_autologin {{/str}}</caption>
+        <thead>
+            <tr>
+                <th scope="col">{{#str}} portalcheck, quizaccess_seb_autologin {{/str}}</th>
+                <th scope="col">{{#str}} status, core {{/str}}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{#checks}}
+            <tr>
+                <td>{{name}}</td>
+                <td>
+                    {{#ok}}{{#pix}} i/valid, core {{/pix}}{{/ok}}
+                    {{^ok}}{{#pix}} i/invalid, core {{/pix}}{{/ok}}
+                    {{label}}
+                </td>
+            </tr>
+            {{/checks}}
+        </tbody>
+    </table>
+
+    {{#complete}}
+    <div class="alert alert-success" role="status">{{#str}} portalcomplete, quizaccess_seb_autologin {{/str}}</div>
+    {{/complete}}
+    {{^complete}}
+    <div class="alert alert-info" role="status">{{#str}} portalincomplete, quizaccess_seb_autologin {{/str}}</div>
+    {{/complete}}
+
+    <dl class="row">
+        {{#username}}
+        <dt class="col-sm-3">{{#str}} portalaccount, quizaccess_seb_autologin {{/str}}</dt>
+        <dd class="col-sm-9"><a href="{{userurl}}">{{username}}</a></dd>
+        {{/username}}
+        {{#serviceurl}}
+        <dt class="col-sm-3">{{#str}} portalservice, quizaccess_seb_autologin {{/str}}</dt>
+        <dd class="col-sm-9"><a href="{{serviceurl}}">{{#str}} portalserviceusers, quizaccess_seb_autologin {{/str}}</a></dd>
+        {{/serviceurl}}
+        <dt class="col-sm-3">{{#str}} portalendpoint, quizaccess_seb_autologin {{/str}}</dt>
+        <dd class="col-sm-9"><code>{{endpoint}}</code></dd>
+        <dt class="col-sm-3">{{#str}} portalfunction, quizaccess_seb_autologin {{/str}}</dt>
+        <dd class="col-sm-9"><code>{{function}}</code></dd>
+    </dl>
+
+    {{#tokens.0}}
+    <table class="table generaltable">
+        <caption>{{#str}} portaltokens, quizaccess_seb_autologin {{/str}}</caption>
+        <thead>
+            <tr>
+                <th scope="col">{{#str}} portaltoken, quizaccess_seb_autologin {{/str}}</th>
+                <th scope="col">{{#str}} portaliprestriction, quizaccess_seb_autologin {{/str}}</th>
+                <th scope="col">{{#str}} portaltokencreated, quizaccess_seb_autologin {{/str}}</th>
+                <th scope="col">{{#str}} portaltokenlastaccess, quizaccess_seb_autologin {{/str}}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{#tokens}}
+            <tr>
+                <td><code>{{ending}}</code></td>
+                <td>{{iprestriction}}</td>
+                <td>{{created}}</td>
+                <td>{{lastaccess}}</td>
+            </tr>
+            {{/tokens}}
+        </tbody>
+    </table>
+    {{/tokens.0}}
+</div>
+{{#newtoken}}
+{{#js}}
+require(['core/copy_to_clipboard']);
+{{/js}}
+{{/newtoken}}

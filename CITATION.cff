@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: If you use this software in research or teaching, please cite it as below.
+title: SEB auto-login for Moodle quizzes
+type: software
+authors:
+  - name: ETH Zurich
+    website: https://ethz.ch
+  - alias: Nexterday
+    website: https://github.com/Nexterday
+version: 2.2.0
+date-released: "2026-12-23"
+license: GPL-3.0-or-later
+repository-code: https://github.com/ethz-let/moodle-quizaccess_seb_autologin
+keywords:
+  - Moodle
+  - Safe Exam Browser
+  - e-assessment
+  - single sign-on
