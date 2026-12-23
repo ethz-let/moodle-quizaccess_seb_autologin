@@ -2,6 +2,8 @@
 
 ## 2.2.0
 
+This is a pre-release. Test the sign-in with SEB on your own exam computers before you use it in an exam.
+
 ### Fixed
 
 - Launch links work again with Safe Exam Browser for Windows when it takes longer than 10 seconds to start. SEB requests the link up to three times without cookies, and the key expired after the first request.

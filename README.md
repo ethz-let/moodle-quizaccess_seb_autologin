@@ -1,3 +1,5 @@
+<img src="pix/icon.svg" alt="" width="72" height="72">
+
 # SEB auto-login for Moodle quizzes
 
 ![Moodle 4.5 to 5.3](https://img.shields.io/badge/Moodle-4.5%20to%205.3-f98012)
@@ -7,6 +9,10 @@
 
 `quizaccess_seb_autologin` is a quiz access rule for Moodle. It signs students in to Safe Exam Browser (SEB) automatically, so that they authenticate once, in their usual browser, and not a second time inside the locked-down exam environment.
 
+[Installation](#installation) · [Use](#use) · [Documentation](#documentation) · [Releases](https://github.com/ethz-let/moodle-quizaccess_seb_autologin/releases) · [Support](SUPPORT.md)
+
+> **Status:** version 2.2.0 is a pre-release. The sign-in is covered by automated tests and by a replay of the requests that SEB for Windows sends. Test it with SEB on your own exam computers before you use it in an exam.
+
 ![Quiz page with the launch button](docs/screenshots/quiz-page.png)
 
 ## Background
@@ -14,6 +20,23 @@
 SEB starts without cookies, so students who are already signed in to Moodle have to sign in again. This costs time at the start of an exam. With single sign-on it can also fail, because SEB blocks many of the methods that identity providers rely on, such as passkeys, authenticator applications and password managers.
 
 The plugin hands the existing sign-in over to SEB. When a student launches SEB, Moodle creates a key that is valid for a short time and only for this student and this quiz. SEB presents the key, Moodle checks the student again and opens the session.
+
+```mermaid
+sequenceDiagram
+    actor S as Student
+    participant B as Usual browser
+    participant M as Moodle
+    participant X as Safe Exam Browser
+    S->>B: Click "Launch Safe Exam Browser"
+    B->>M: Request a launch
+    M->>M: Check the student and create a short-lived key
+    M-->>B: Launch link with the key
+    B->>X: Start SEB
+    X->>M: Present the key
+    M->>M: Check the key and the student again
+    M-->>X: Session, then the unchanged quiz configuration
+    X->>S: Quiz opens, signed in
+```
 
 ## Features
 
@@ -27,7 +50,14 @@ The plugin hands the existing sign-in over to SEB. When a student launches SEB, 
 
 ## Requirements
 
-- Moodle 4.5 to 5.3, with a PHP version supported by the Moodle release
+| Moodle | PHP versions tested | Databases tested |
+|---|---|---|
+| 4.5 LTS | 8.1, 8.3 | PostgreSQL, MariaDB |
+| 5.0 | 8.2 | PostgreSQL |
+| 5.1 | 8.3 | MariaDB |
+| 5.2 | 8.3 | PostgreSQL |
+| 5.3 LTS | 8.4 | MariaDB |
+
 - The core access rule Safe Exam Browser (`quizaccess_seb`)
 - A site that runs on https
 - Safe Exam Browser 3 for Windows or macOS
@@ -81,6 +111,8 @@ The plugin stores the settings of each quiz. Keys are stored in the core table `
 Questions, problem reports and pull requests are welcome. See [SUPPORT.md](SUPPORT.md) and [CONTRIBUTING.md](CONTRIBUTING.md). Report security problems privately as described in [SECURITY.md](SECURITY.md).
 
 ## Credits and licence
+
+To cite the plugin, use **Cite this repository** on GitHub or [CITATION.cff](CITATION.cff).
 
 Copyright 2024 ETH Zurich. Author: [Nexterday](https://github.com/Nexterday). With contributions by Damian Büchel and Daniel Schneider.
 
