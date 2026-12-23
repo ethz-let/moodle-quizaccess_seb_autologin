@@ -6,8 +6,6 @@ This document describes the settings of the plugin, the permissions it uses, its
 
 **Site administration > Plugins > Activity modules > Quiz > SEB auto-login**
 
-![Site settings](screenshots/site-settings.png)
-
 | Setting | Default | Purpose |
 |---|---|---|
 | Enable | On | Switches the whole plugin on or off. Quiz settings are kept. |
@@ -27,6 +25,20 @@ This document describes the settings of the plugin, the permissions it uses, its
 | Portal key lifetime | 5 min | 10 s to 15 min. |
 | Match portal users by | Username | Username, e-mail (case-insensitive, must be unique) or ID number. |
 | Bind portal keys to the student IP address | On | Applies when the portal sends `ipaddress`. |
+
+### General
+
+<img src="screenshots/settings-general.png" alt="General settings" width="760">
+
+### Launch from the quiz page
+
+<img src="screenshots/settings-launch.png" alt="Settings for the launch from the quiz page" width="760">
+
+### Launch from an exam portal
+
+<img src="screenshots/settings-portal.png" alt="Settings for the launch from an exam portal" width="760">
+
+### Settings of a quiz
 
 Each quiz has its own switch for the two launch modes. A launch is only possible if the site setting and the quiz setting both allow it.
 
@@ -61,7 +73,7 @@ Holding this capability is equivalent to signing in as any eligible student of a
 
 **Site administration > Plugins > Activity modules > Quiz > SEB auto-login: exam portal setup**
 
-![Set-up page of the exam portal](screenshots/portal-setup.png)
+<img src="screenshots/portal-setup.png" alt="Set-up page of the exam portal" width="760">
 
 The page creates a service account with a role that permits nothing except requesting launches, authorises it for the web service and issues a token. The token is shown once. The page can also change the permitted addresses, replace the token and revoke it.
 

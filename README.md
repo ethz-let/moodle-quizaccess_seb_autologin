@@ -13,7 +13,7 @@
 
 > **Status:** version 2.2.0 is a pre-release. The sign-in is covered by automated tests and by a replay of the requests that SEB for Windows sends. Test it with SEB on your own exam computers before you use it in an exam.
 
-![Quiz page with the launch button](docs/screenshots/quiz-page.png)
+<img src="docs/screenshots/quiz-page.png" alt="Quiz page with the launch button" width="720">
 
 ## Background
 
@@ -75,14 +75,28 @@ Before upgrading from an earlier version, read [UPGRADING.md](UPGRADING.md).
 ## Use
 
 1. In the settings of a quiz, choose a mode under **Safe Exam Browser** in which Moodle provides the configuration.
+
+   <img src="docs/screenshots/quiz-seb-mode.png" alt="Selection of the Safe Exam Browser mode in the quiz settings" width="560">
+
 2. In the section **SEB auto-login**, set **Sign in automatically when launched from this page** to **Yes**.
+
+   <img src="docs/screenshots/quiz-settings.png" alt="Auto-login section in the quiz settings" width="560">
+
 3. Open the quiz as a student and launch Safe Exam Browser. The quiz opens with the student signed in.
 
-![Auto-login section in the quiz settings](docs/screenshots/quiz-settings.png)
+The button shows its state, so that students do not start SEB twice:
+
+| Before the launch | While SEB starts | Afterwards |
+|---|---|---|
+| <img src="docs/screenshots/launch-button.png" alt="Launch Safe Exam Browser" width="230"> | <img src="docs/screenshots/launch-button-starting.png" alt="Starting Safe Exam Browser..." width="230"> | <img src="docs/screenshots/launch-button-again.png" alt="Launch Safe Exam Browser again" width="265"> |
+
+To preselect automatic sign-in for new quizzes, enable the site default:
+
+<img src="docs/screenshots/setting-default-launch.png" alt="Site setting: enable for new quizzes" width="720">
 
 If a key can no longer be used, for example because SEB was restarted much later, SEB shows an explanation and the regular sign-in.
 
-![Page shown when automatic sign-in is not possible](docs/screenshots/sign-in-help.png)
+<img src="docs/screenshots/sign-in-help.png" alt="Page shown when automatic sign-in is not possible" width="640">
 
 Test the complete procedure with the SEB version and the computers used in your exams before you rely on it.
 
