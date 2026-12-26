@@ -11,7 +11,7 @@ Open an [issue](https://github.com/ethz-let/moodle-quizaccess_seb_autologin/issu
 3. Follow the [Moodle coding style](https://moodledev.io/general/development/policies/codingstyle).
 4. Add or adapt PHPUnit tests for each change in behaviour.
 5. Record the change in `CHANGELOG.md`, and in `UPGRADING.md` if administrators need to act.
-6. Test changes to the sign-in with SEB on Windows and macOS, and state the versions in the pull request.
+6. Test changes to the sign-in with SEB on Windows and macOS, and state the versions in the pull request. The cases are in the [test plan](docs/TEST_PLAN.md). Each corrected error adds or changes a case.
 
 The checks in `.github/workflows/ci.yml` run on every pull request and must pass without warnings. To run the tests locally:
 
