@@ -100,6 +100,16 @@ If a key can no longer be used, for example because SEB was restarted much later
 
 Test the complete procedure with the SEB version and the computers used in your exams before you rely on it.
 
+## Quality
+
+| What | How much (version 2.2.0) |
+|---|---|
+| Unit tests | 21 tests with 83 checks, on Moodle 4.5 with MariaDB, 5.0 and 5.3 with PostgreSQL |
+| Launches | the requests of SEB for Windows and macOS repeated by a script, for each configuration mode, from the quiz page and through a portal, on Moodle 4.5, 5.0 and 5.3, and attempts at abuse: 351 checks |
+| Exam room | 300 students start within one minute, half of them through a portal, with the requests of SEB for Windows: each one signed in to their own account on Moodle 4.5, 5.0 and 5.3, with a median of 0.6 to 0.9 seconds on one computer |
+
+Safe Exam Browser itself was not part of these tests. They do not replace a mock exam with your own computers. The [test plan](docs/TEST_PLAN.md) describes both.
+
 ## Documentation
 
 | Document | Audience |
@@ -108,6 +118,7 @@ Test the complete procedure with the SEB version and the computers used in your 
 | [Student guide](docs/student-flow.md) | Teachers and support staff: what students see |
 | [Exam portal integration](docs/portal-integration.md) | Developers: web service reference and procedure |
 | [Exam portal examples](docs/portal-examples.md) | Developers: Node.js, PHP and Python |
+| [Test plan](docs/TEST_PLAN.md) | Testers: cases by hand, mock exam, tracing a problem |
 | [Changelog](CHANGELOG.md) and [upgrade notes](UPGRADING.md) | Everyone who maintains an installation |
 
 ## Privacy
