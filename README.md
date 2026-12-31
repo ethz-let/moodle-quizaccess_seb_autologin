@@ -1,7 +1,7 @@
 # SEB auto-login
 
-Quiz access rule for Moodle (`quizaccess_seb_autologin`). Students sign in to Moodle once, in their usual browser. When they then
-start Safe Exam Browser (SEB), they are already signed in.
+Quiz access rule for Moodle (`quizaccess_seb_autologin`). Students sign in once, in their usual browser: to
+Moodle or to an exam portal. When they then start Safe Exam Browser (SEB), they are already signed in to Moodle.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/table-facts-dark.svg"><img src="docs/images/table-facts-light.svg" width="100%" alt="Facts. Version 2.2.0, a pre-release. It runs on Moodle 4.5 to 5.3 with quizaccess_seb, over https. Clients are SEB 3 for Windows and macOS. It is maintained by ETH Zurich. The licence is GNU GPL v3 or later."></picture>
 
@@ -9,9 +9,9 @@ SEB starts without cookies, so it does not know the sign-in of the usual browser
 single sign-on the second sign-in can fail. SEB blocks many of the methods it relies on, such as passkeys, authenticator applications
 and password managers.
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/figure-1-dark.svg"><img src="docs/images/figure-1-light.svg" width="100%" alt="Figure 1. Two steps down. In the usual browser the student is signed in, opens the quiz page and clicks launch. Moodle issues a key for one student and one quiz. In Safe Exam Browser the key is checked, the student is signed in and the quiz is open. There is no second sign-in and no password typed in SEB."></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/figure-1-dark.svg"><img src="docs/images/figure-1-light.svg" width="100%" alt="Figure 1. Two entries lead to the same key. Entry 1, through Moodle: the student is signed in to Moodle, opens the quiz and clicks launch. Entry 2, through an exam portal: the student is signed in to the portal and starts the exam there, and the portal asks Moodle. In both cases Moodle issues a key for one student and one quiz. In Safe Exam Browser the key is checked, the student is signed in and the quiz is open, without a second sign-in and without a password typed in SEB."></picture>
 
-*Figure 1. The student signs in once. A key from Moodle carries the sign-in over to SEB.*
+*Figure 1. Students enter through Moodle or through an exam portal. A key from Moodle signs them in to SEB in both cases.*
 
 ## 1 Find your page
 
@@ -38,6 +38,8 @@ Upgrading from an earlier version: read [UPGRADING.md](UPGRADING.md) first.
 1. Open the settings of the quiz.
 2. Under **Safe Exam Browser**, choose a mode in which Moodle provides the configuration.
 3. Under **SEB auto-login**, set **Sign in automatically when launched from this page** to **Yes**.
+4. If students start from an exam portal, also set **Allow launches from an exam portal** to **Yes**. The portal has to be
+   [connected to Moodle](docs/portal-integration.md) first.
 
 ![Auto-login section in the quiz settings](docs/screenshots/quiz-settings.png)
 
