@@ -9,7 +9,7 @@ SEB starts without cookies, so it does not know the sign-in of the usual browser
 single sign-on the second sign-in can fail. SEB blocks many of the methods it relies on, such as passkeys, authenticator applications
 and password managers.
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/figure-1-dark.svg"><img src="docs/images/figure-1-light.svg" width="100%" alt="Figure 1. Two entries lead to the same key. Entry 1, through Moodle: the student is signed in to Moodle, opens the quiz and clicks launch. Entry 2, through an exam portal: the student is signed in to the portal and starts the exam there, and the portal asks Moodle. In both cases Moodle issues a key for one student and one quiz. In Safe Exam Browser the key is checked, the student is signed in and the quiz is open, without a second sign-in and without a password typed in SEB."></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/two-entries-dark.svg"><img src="docs/images/two-entries-light.svg" width="100%" alt="Figure 1. Two entries lead to the same key. Entry 1, through Moodle: the student is signed in to Moodle, opens the quiz and clicks launch. Entry 2, through an exam portal: the student is signed in to the portal and starts the exam there, and the portal asks Moodle. In both cases Moodle issues a key for one student and one quiz. In Safe Exam Browser the key is checked, the student is signed in and the quiz is open, without a second sign-in and without a password typed in SEB."></picture>
 
 *Figure 1. Students enter through Moodle or through an exam portal. A key from Moodle signs them in to SEB in both cases.*
 
